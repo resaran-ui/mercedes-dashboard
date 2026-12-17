@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Araba">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<link rel="manifest" href="/static/manifest.json">
+<title>Giriş — Araba</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#0A0805;
+  color:#f8fafc;
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;
+  display:flex;align-items:center;justify-content:center;
+  min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.card{
+  background:#141008;
+  border:1px solid #2C2210;
+  border-radius:20px;
+  padding:40px 32px 36px;
+  width:min(380px,92vw);
+  box-shadow:0 24px 64px rgba(0,0,0,.8);
+}
+.star{
+  width:72px;height:72px;
+  background:linear-gradient(135deg,#2C2210,#141008);
+  border:2px solid rgba(201,168,76,.4);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;
+  font-size:1.6rem;
+}
+h1{text-align:center;font-size:1.25rem;font-weight:800;margin-bottom:4px;letter-spacing:-.01em}
+.sub{text-align:center;font-size:.8rem;color:#7A6E5A;margin-bottom:32px;font-weight:500;letter-spacing:.05em;text-transform:uppercase}
+label{display:block;font-size:.75rem;font-weight:600;color:#A09070;margin-bottom:6px;letter-spacing:.05em}
+input{
+  width:100%;
+  background:#070503;
+  border:1px solid #2C2210;
+  border-radius:12px;
+  color:#f8fafc;
+  padding:14px 16px;
+  font-size:1rem;
+  margin-bottom:14px;
+  outline:none;
+  transition:border-color .15s;
+  -webkit-appearance:none;
+}
+input:focus{border-color:#C9A84C;box-shadow:0 0 0 3px rgba(201,168,76,.12)}
+button{
+  width:100%;
+  padding:15px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(90deg,#d97706,#f59e0b);
+  color:#0a0d14;
+  font-size:1rem;
+  font-weight:800;
+  cursor:pointer;
+  margin-top:6px;
+  letter-spacing:.01em;
+  transition:opacity .15s,transform .1s;
+  -webkit-appearance:none;
+}
+button:active{opacity:.85;transform:scale(.98)}
+.err{
+  color:#ef4444;
+  font-size:.85rem;
+  text-align:center;
+  margin-top:14px;
+  display:none;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="star">✦</div>
+  <h1>Mercedes Dashboard</h1>
+  <div class="sub">W214 E-Serisi · 2026</div>
+  <form id="f">
+    <label>Kullanıcı adı</label>
+    <input type="text" id="u" name="username" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false">
+    <label>Şifre</label>
+    <input type="password" id="p" name="password" autocomplete="current-password">
+    <button type="submit" id="btn">Giriş Yap</button>
+  </form>
+  <div class="err" id="err"></div>
+</div>
+<script>
+document.getElementById('f').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btn');
+  const err = document.getElementById('err');
+  btn.disabled = true;
+  btn.textContent = '...';
+  err.style.display = 'none';
+  try {
+    const r = await fetch('/api/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({username: document.getElementById('u').value, password: document.getElementById('p').value})
+    });
+    if (r.ok) {
+      if (window.PasswordCredential) {
+        try {
+          const cred = new PasswordCredential(document.getElementById('f'));
+          await navigator.credentials.store(cred);
+        } catch(_) {}
+      }
+      window.location.href = '/';
+    } else {
+      const j = await r.json().catch(() => ({}));
+      err.textContent = j.detail || 'Giriş başarısız';
+      err.style.display = 'block';
+    }
+  } catch {
+    err.textContent = 'Bağlantı hatası';
+    err.style.display = 'block';
+  }
+  btn.disabled = false;
+  btn.textContent = 'Giriş Yap';
+});
+if (navigator.credentials && navigator.credentials.get) {
+  navigator.credentials.get({password: true, mediation: 'optional'}).then(cred => {
+    if (cred && cred.type === 'password') {
+      document.getElementById('u').value = cred.id;
+      document.getElementById('p').value = cred.password;
+    }
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>

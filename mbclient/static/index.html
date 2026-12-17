@@ -1,0 +1,2553 @@
+﻿<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Araba">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/static/manifest.json">
+<title>Mercedes Dashboard</title>
+<style>
+:root{
+  --bg:#0A0805;
+  --bg2:#070503;
+  --card:#141008;
+  --card2:#1E1A0A;
+  --border:#2C2210;
+  --green:#22c55e;
+  --green-bg:rgba(34,197,94,.12);
+  --blue:#C9A84C;
+  --blue-bg:rgba(201,168,76,.12);
+  --amber:#f59e0b;
+  --amber-bg:rgba(245,158,11,.12);
+  --red:#ef4444;
+  --red-bg:rgba(239,68,68,.12);
+  --text:#f8fafc;
+  --muted:#7A6E5A;
+  --muted2:#A09070;
+  --r:14px;--r2:12px;--r3:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow:hidden;background:#070503;overscroll-behavior:none}body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  background:var(--bg2);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',system-ui,sans-serif;
+  display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;padding-top:env(safe-area-inset-top,44px);
+}
+#scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));overscroll-behavior-y:none}
+#scroll::-webkit-scrollbar{width:0}
+
+/* â•â• STATUS BAR â•â• */
+
+#wx{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;pointer-events:none}
+#wx-ic{font-size:.88rem;line-height:1}
+#wx-tmp{font-size:.78rem;font-weight:700;color:var(--text)}
+.sbar-time{font-weight:700;color:var(--text);font-size:.85rem}
+.sbar-icons{display:flex;gap:5px;align-items:center}
+#hero-live-row{display:flex;align-items:center;gap:5px;margin-top:5px;margin-bottom:2px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);display:inline-block}
+.live-dot.on{background:var(--green);box-shadow:0 0 6px var(--green)}
+
+/* â•â• PANELS â•â• */
+.panel{display:none;padding:0 14px}
+.panel.active{display:block}
+
+/* â•â• SECTION LABEL â•â• */
+.sec{font-size:.64rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+
+/* â•â• CAR HERO â•â• */
+.hero{
+  border-radius:var(--r);overflow:hidden;margin:8px 0 12px;
+  background:linear-gradient(180deg,#141008 0%,#0a0805 55%,#050402 100%);
+  padding:18px 16px 0;position:relative;min-height:170px;
+  border:1px solid rgba(210,160,50,0.22);
+  box-shadow:0 10px 30px -5px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,210,80,0.07);
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 55% 65% at 60% -20%,rgba(240,180,50,0.55) 0%,rgba(180,120,30,0.22) 50%,transparent 78%),
+    radial-gradient(ellipse 45% 25% at 60% 60%,rgba(220,160,40,0.07) 0%,transparent 70%);
+}
+.hero-header{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+.hero-name{font-size:.68rem;color:var(--muted2);letter-spacing:.08em;font-family:monospace}
+.hero-badge{background:rgba(210,160,50,0.15);border:1px solid rgba(210,160,50,0.35);color:#fbbf24;font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:12px}
+.hero-model{font-size:1.15rem;font-weight:800;color:#fff;margin:3px 0 1px;position:relative}
+.hero-trim{font-size:.82rem;color:#e8b84a;font-weight:700;position:relative}
+.hero-odo{font-size:.92rem;color:rgba(255,255,255,.65);margin-top:7px;position:relative;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hero-car{position:relative;text-align:center;margin:-72px 0 -45px}
+.hero-fuel-card{background:linear-gradient(170deg,#1a1308 0%,#0a0805 100%);border:1px solid rgba(210,160,50,0.18);border-top:none;border-radius:0 0 var(--r) var(--r);padding:11px 16px 14px;margin:-12px 0 12px;position:relative}
+.hero-fuel-top{display:flex;align-items:center;gap:5px;color:#fff;font-size:.9rem;font-weight:700;margin-bottom:9px}
+.hero-fuel-sep{color:rgba(255,255,255,.35);font-weight:400}
+.hero-fuel-bar{height:2.5px;background:rgba(255,255,255,.18);border-radius:2px;position:relative}
+.hero-fuel-fill{height:100%;border-radius:2px;background:rgba(255,255,255,.92);position:relative;transition:width .5s ease}
+.hero-fuel-fill::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 5px rgba(255,255,255,.7)}
+
+/* â•â• QUICK CTRL â•â• */
+.qgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.qgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.qbtn{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:12px 6px;border-radius:var(--r2);border:none;cursor:pointer;
+  font-size:.78rem;font-weight:700;letter-spacing:.02em;
+  transition:transform .12s,opacity .15s,box-shadow .15s;position:relative;overflow:hidden
+}
+.qbtn:active{transform:scale(.96)}
+.qbtn:disabled{opacity:.35;cursor:not-allowed}
+.qbtn .ic{font-size:.95rem}
+.qbtn.g{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 4px 12px rgba(34,197,94,0.25)}
+.qbtn.dk{background:var(--card);color:var(--text);border:1px solid #2d3b55}
+.qbtn.am{background:rgba(245,158,11,0.12);color:var(--amber);border:1px solid rgba(245,158,11,0.35)}
+.qbtn.rd{background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.35)}
+
+/* Window modal buttons */
+.wm-btn{padding:10px 4px;border-radius:var(--r2);border:none;cursor:pointer;font-size:.82rem;font-weight:600;width:100%;transition:opacity .15s}
+.wm-btn:active{opacity:.7}
+.wm-btn:disabled{opacity:.35;cursor:not-allowed}
+.wm-g{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+.wm-b{background:rgba(201,168,76,0.15);color:#C9A84C;border:1px solid rgba(201,168,76,0.3)!important}
+.wm-r{background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.3)!important}
+.wm-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+.wm-row:last-child{border-bottom:none}
+.wm-row-name{flex:1;font-size:.85rem;font-weight:600}
+.wm-row-st{font-size:.72rem;color:var(--muted);min-width:60px;text-align:right}
+
+/* Smart quick buttons */
+.qbtn-smart{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px 8px 12px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .12s,background .15s;user-select:none;width:100%}
+.qbtn-smart:active{transform:scale(.96);background:var(--card2)}
+.qbtn-sic{font-size:1.5rem;line-height:1}
+.qbtn-slbl{font-size:.74rem;font-weight:700;color:var(--text)}
+.qbtn-sst{font-size:.64rem;color:var(--muted2);min-height:.8rem}
+
+/* Action Sheet */
+#as-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:300;display:none;align-items:flex-end;justify-content:center}
+#as-overlay.show{display:flex}
+.as-sheet{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r) var(--r) 0 0;width:100%;max-width:430px;padding:18px 16px 36px;box-shadow:0 -20px 50px rgba(0,0,0,.7)}
+.as-title{font-size:.64rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:16px}
+.as-actions{display:flex;flex-direction:column;gap:8px}
+.as-btn{width:100%;padding:14px;border-radius:var(--r2);border:none;font-size:.88rem;font-weight:700;cursor:pointer}
+.as-btn.g{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+.as-btn.b{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(201,168,76,.3)}
+.as-btn.r{background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.as-btn.cancel{background:var(--card);border:1px solid var(--border);color:var(--muted2)}
+
+/* â•â• STATUS CARDS â•â• */
+.scards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.scard{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:12px;display:flex;align-items:center;gap:11px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.2)
+}
+.scard-ic{
+  width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;flex-shrink:0
+}
+.ic-amber{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.2)}
+.ic-blue {background:rgba(201,168,76,.15);color:#C9A84C;border:1px solid rgba(201,168,76,.2)}
+.ic-green{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.2)}
+.ic-red  {background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.scard-info{min-width:0}
+.scard-label{font-size:.64rem;color:var(--muted2);letter-spacing:.03em;white-space:nowrap}
+.scard-val{font-size:.88rem;font-weight:700;color:var(--text);margin-top:2px}
+
+/* â•â• TIRE SECTION â•â• */
+.tire-box{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 14px}
+.tire-inner{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.tire-side{display:flex;flex-direction:column;gap:24px}
+.tire-val-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;text-align:center}
+.tire-pos{font-size:.6rem;color:var(--muted2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.tire-num{font-size:1.25rem;font-weight:800;color:var(--green);line-height:1.1}
+.tire-unit{font-size:.58rem;color:var(--muted);font-weight:600}
+
+/* â•â• CTRL PANEL â•â• */
+.ctrl-car-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px 10px 14px;margin-bottom:12px;text-align:center}
+.dcards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.dcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:12px 8px;text-align:center}
+.dcard-ic{font-size:1.35rem;margin-bottom:5px}
+.dcard-label{font-size:.64rem;color:var(--muted2);letter-spacing:.03em}
+.dcard-val{font-size:.78rem;font-weight:700;margin-top:3px}
+.dval-ok{color:var(--green)}
+.dval-warn{color:var(--amber)}
+.dval-bad{color:var(--red)}
+
+/* GÜVENLİK */
+.sec-items{display:flex;flex-direction:column;gap:8px}
+.sec-item{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:12px 14px;display:flex;align-items:center;gap:12px
+}
+.sec-item-ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0}
+.sec-item-info{flex:1;min-width:0}
+.sec-item-title{font-size:.82rem;font-weight:700;color:var(--text)}
+.sec-item-sub{font-size:.66rem;color:var(--muted);margin-top:2px}
+.badge{font-size:.68rem;font-weight:700;padding:4px 11px;border-radius:20px;white-space:nowrap}
+.badge-green{background:var(--green-bg);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.badge-blue {background:var(--blue-bg);color:var(--blue);border:1px solid rgba(201,168,76,.3)}
+.badge-amber{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(245,158,11,.3)}
+
+/* â•â• DRIVE PANEL â•â• */
+.trip-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:6px}
+.ttcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:12px 8px;text-align:center}
+.ttcard-ic-wrap{margin-bottom:6px}
+.ttcard-ic{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem}
+.ttcard-label{font-size:.64rem;color:var(--muted2);letter-spacing:.03em}
+.ttcard-val{font-size:1.12rem;font-weight:800;color:var(--text);margin-top:3px;line-height:1}
+.ttcard-unit{font-size:.62rem;color:var(--muted);margin-top:2px}
+
+/* gauges */
+.gauge-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:6px}
+.gauge-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:12px 6px 10px;text-align:center}
+.gauge-label{font-size:.64rem;color:var(--text);font-weight:600;letter-spacing:.02em;margin-top:4px}
+.gauge-sub{font-size:.6rem;color:var(--muted);margin-top:2px}
+
+/* bars */
+.bar-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:13px 14px;margin-bottom:8px}
+.bar-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.bar-label{font-size:.78rem;color:var(--text);font-weight:600;display:flex;align-items:center;gap:6px}
+.bar-pct{font-size:.85rem;font-weight:800}
+.bar-track{background:var(--bg2);border-radius:20px;height:8px;overflow:hidden;border:1px solid var(--border)}
+.bar-fill{height:100%;border-radius:20px;transition:width .7s ease}
+
+/* service */
+.svc-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:13px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.svc-left{display:flex;align-items:center;gap:10px}
+.svc-ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.svc-label{font-size:.82rem;color:var(--text);font-weight:600}
+.svc-val{font-size:.82rem;font-weight:700;color:var(--green)}
+.svc-btn{font-size:1.1rem;color:var(--muted2);font-weight:700}
+
+/* â•â• AYARLAR PANEL â•â• */
+.map-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.map-card iframe{width:100%;height:155px;border:none;display:block;filter:invert(90%) hue-rotate(180deg) contrast(95%)}
+.map-footer{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);background:var(--card)}
+.map-gps{font-size:.72rem;color:var(--muted2)}
+.map-gps span{color:var(--text);font-weight:600;font-family:monospace}
+.map-link{font-size:.72rem;color:var(--blue);font-weight:700;text-decoration:none}
+
+.hist-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.hist-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.hist-row:last-child{border-bottom:none}
+.hist-type{font-size:.78rem;color:var(--text);font-weight:600;display:flex;align-items:center;gap:6px}
+.hist-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.hist-state-ok{font-size:.72rem;color:var(--green);font-weight:600}
+.hist-state-fail{font-size:.72rem;color:var(--red);font-weight:600}
+.hist-time{font-size:.7rem;color:var(--muted);margin-left:8px;font-family:monospace}
+
+.set-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.set-title{font-size:.64rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.sfield{margin-bottom:10px}
+.sfield label{display:block;font-size:.68rem;color:var(--muted2);margin-bottom:5px;letter-spacing:.06em;text-transform:uppercase}
+.sfield input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);color:var(--text);padding:11px 13px;font-size:.88rem}
+.sfield input:focus{outline:none;border-color:var(--blue)}
+.save-btn{width:100%;padding:13px;border-radius:var(--r3);border:none;cursor:pointer;font-size:.9rem;font-weight:800;background:linear-gradient(90deg,#d97706,var(--amber));color:#0a0d14;letter-spacing:.03em;margin-top:4px}
+
+.info-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:.76rem}
+.info-row:last-child{border-bottom:none}
+.info-k{color:var(--muted2)}
+.info-v{color:var(--text);font-weight:600}
+
+/* â•â• BOTTOM NAV â•â• */
+nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;
+  background:rgba(10,13,20,.95);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:grid;grid-template-columns:repeat(6,1fr);
+  padding:3px 0 2px;z-index:1000;pointer-events:auto
+}
+
+/* ══ APPS PANEL ══ */
+.app-cat-hdr{font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+.app-cat-hdr::after{content:'';flex:1;height:1px;background:var(--border)}
+.app-row{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:11px 13px;display:flex;align-items:center;gap:11px;margin-bottom:6px}
+.app-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;background:var(--bg2)}
+.app-info{flex:1;min-width:0}
+.app-name{font-size:.82rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-meta{font-size:.64rem;color:var(--muted);margin-top:2px}
+.app-btn{font-size:.7rem;font-weight:700;padding:6px 11px;border-radius:8px;border:none;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:opacity .15s}
+.app-btn:disabled{opacity:.45;cursor:not-allowed}
+.app-btn.install{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+.app-btn.remove{background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.app-btn.pending{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(245,158,11,.3)}
+.apps-refresh-wrap{padding:16px 0 8px;display:flex;justify-content:center}
+.apps-refresh-btn{background:var(--card);border:1px solid var(--border);color:var(--blue);border-radius:var(--r2);padding:11px 28px;font-size:.82rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:opacity .15s}
+.apps-refresh-btn:disabled{opacity:.45;cursor:not-allowed}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.spinning{animation:spin .8s linear infinite}
+
+/* ══ OTOMASYON ══ */
+.auto-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:12px}
+.auto-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:10px}
+.auto-title{font-size:.85rem;font-weight:800;color:var(--text);margin-bottom:3px}
+.auto-desc{font-size:.68rem;color:var(--muted);line-height:1.4}
+.auto-status{font-size:.65rem;font-weight:700;padding:3px 9px;border-radius:10px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.auto-status.on{background:var(--green-bg);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.auto-status.off{background:var(--bg2);color:var(--muted);border:1px solid var(--border)}
+.tog{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.tog-track{width:46px;height:26px;border-radius:13px;background:var(--border);position:relative;transition:background .2s;flex-shrink:0}
+.tog-track.on{background:var(--green)}
+.tog-thumb{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.tog-track.on .tog-thumb{left:23px}
+.tog-lbl{font-size:.8rem;font-weight:600;color:var(--muted)}
+.tog-track.on+.tog-lbl{color:var(--green)}
+.delay-row{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.delay-inp{width:58px;background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:var(--r2);padding:7px;font-size:.9rem;font-weight:700;text-align:center;outline:none}
+.delay-unit{font-size:.78rem;color:var(--muted)}
+.sched-row{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:12px;margin-bottom:8px}
+.day-row{display:flex;gap:5px;margin-bottom:10px}
+.day-btn{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);background:var(--card);color:var(--muted2);font-size:.68rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.day-btn.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+.sched-btm{display:flex;align-items:center;gap:8px}
+.sched-time{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:var(--r2);padding:8px 10px;font-size:.88rem;font-weight:600;outline:none}
+.sched-del{background:transparent;border:1px solid rgba(239,68,68,.4);color:var(--red);border-radius:var(--r2);padding:8px 13px;font-size:1rem;font-weight:700;cursor:pointer}
+.add-sched{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--blue);border-radius:var(--r2);padding:11px;font-size:.82rem;font-weight:700;cursor:pointer;margin-top:4px}
+.nbtn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:4px 0}
+.nbtn .nic{font-size:1.25rem;line-height:1}
+.nbtn .nlbl{font-size:.6rem;color:var(--muted);letter-spacing:.03em;line-height:1.3;font-weight:600}
+.nbtn.active .nlbl{color:var(--blue)}
+.nbtn.active .nic{filter:drop-shadow(0 0 6px var(--blue))}
+.mb-star-btn{
+  width:28px;height:28px;background:linear-gradient(135deg,#A07828,#C9A84C);
+  border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:.95rem;color:#0A0805;box-shadow:0 2px 8px rgba(201,168,76,0.4)
+}
+
+/* â•â• TOAST â•â• */
+/* ══ CONFIRM MODAL ══ */
+#conf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:300;display:none;align-items:center;justify-content:center}
+#conf-overlay.show{display:flex}
+.conf-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:28px 22px;width:280px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.7)}
+.conf-icon{font-size:2.2rem;margin-bottom:12px}
+.conf-title{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:6px}
+.conf-msg{font-size:.8rem;color:var(--muted);line-height:1.6;margin-bottom:22px}
+.conf-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.conf-cancel{background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:var(--r2);padding:11px;font-size:.85rem;font-weight:600;cursor:pointer}
+.conf-ok{background:var(--red);border:none;color:#fff;border-radius:var(--r2);padding:11px;font-size:.85rem;font-weight:700;cursor:pointer}
+
+#toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(8px);
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r3);padding:10px 20px;font-size:.82rem;font-weight:600;
+  opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap;z-index:200;
+  box-shadow:0 10px 25px rgba(0,0,0,0.5)
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok  {border-color:var(--green);color:var(--green)}
+#toast.err {border-color:var(--red);color:var(--red)}
+
+/* ══ ÖZEL OTOMASYON BUILDER ══ */
+.ca-sec{font-size:.64rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+.ca-add-btn{display:block;width:100%;padding:13px;background:transparent;border:1px dashed var(--border);border-radius:var(--r2);color:var(--blue);font-size:.82rem;text-align:center;cursor:pointer;margin-top:4px}
+.ca-card-actions{display:flex;gap:8px;margin-top:10px}
+.ca-edit-btn{flex:1;padding:8px;border-radius:var(--r3);border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:.78rem;cursor:pointer}
+.ca-delete-btn{flex:1;padding:8px;border-radius:var(--r3);border:1px solid var(--red);background:transparent;color:var(--red);font-size:.78rem;cursor:pointer}
+.ca-modal{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.72);flex-direction:column;justify-content:flex-end}
+.ca-modal.open{display:flex}
+.ca-sheet{background:var(--card);border-radius:16px 16px 0 0;padding:20px 16px 36px;max-height:92dvh;overflow-y:auto;flex-shrink:0}
+.ca-sheet::-webkit-scrollbar{width:0}
+@media(min-width:600px){.ca-modal{align-items:center;justify-content:center}.ca-sheet{border-radius:12px;max-width:520px;width:calc(100% - 48px);max-height:85dvh}}
+.ca-modal-title{font-size:.92rem;font-weight:800;color:var(--text);margin-bottom:16px}
+.ca-lbl{font-size:.64rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.ca-name-inp{width:100%;padding:11px 12px;border-radius:var(--r2);background:var(--bg2);border:1px solid var(--border);color:var(--text);font-size:.88rem}
+.ca-cond-row,.ca-act-row{background:var(--bg2);border-radius:var(--r2);padding:8px;margin-bottom:7px;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.ca-select{flex:1;min-width:0;padding:9px 8px;border-radius:var(--r3);background:var(--card);border:1px solid var(--border);color:var(--text);font-size:.82rem}
+.ca-del{background:none;border:none;color:var(--red);font-size:1rem;cursor:pointer;padding:6px 8px;flex-shrink:0;line-height:1;align-self:center}
+.ca-add-row-btn{display:block;width:100%;padding:9px;background:transparent;border:1px dashed var(--border);border-radius:var(--r3);color:var(--muted2);font-size:.8rem;cursor:pointer;margin-top:4px}
+.ca-delay-row{display:flex;align-items:center;gap:8px}
+.ca-delay-inp{width:72px;padding:9px;border-radius:var(--r3);background:var(--bg2);border:1px solid var(--border);color:var(--text);font-size:.88rem;text-align:center}
+.ca-save-btn{display:block;width:100%;padding:14px;background:var(--blue);color:#fff;border:none;border-radius:var(--r2);font-size:.9rem;font-weight:700;cursor:pointer;margin-top:20px}
+.ca-cancel-btn{display:block;width:100%;padding:12px;background:transparent;border:1px solid var(--border);border-radius:var(--r2);color:var(--muted2);font-size:.85rem;cursor:pointer;margin-top:8px}
+.ca-days{display:flex;gap:5px;flex-wrap:wrap;padding:4px 0}
+.ca-day{padding:5px 9px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:.75rem;cursor:pointer;line-height:1.3}
+.ca-day.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ca-time-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0}
+.ca-time-inp{padding:8px;border-radius:var(--r3);border:1px solid var(--border);background:var(--card);color:var(--text);font-size:.82rem;width:85px}
+.ca-val-wrap{flex:1;min-width:0}
+
+/* ══ DIAL GAUGE ══ */
+.dial-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.dial-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:10px 6px 8px;text-align:center}
+.dial-lbl{font-size:.64rem;color:var(--muted2);font-weight:600;margin-top:4px;letter-spacing:.03em}
+
+/* ══ QUICK CTRL BUTTONS (new) ══ */
+.qcbtn{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px 8px 12px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .12s,background .15s;user-select:none;width:100%}
+.qcbtn:active{transform:scale(.96);background:var(--card2)}
+.qcbtn.qcbtn-active{border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.08)}
+.qcbtn-ic{font-size:1.6rem;line-height:1.2}
+.qcbtn-lbl{font-size:.8rem;font-weight:700;color:var(--text)}
+.qcbtn-st{font-size:.65rem;color:var(--muted2);min-height:.8rem}
+.ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+
+/* ══ TABLET & DESKTOP ══ */
+@media(min-width:768px){
+  body{max-width:1200px;padding-left:20px;padding-right:20px}
+  nav{max-width:1200px}
+  .panel{padding:0}
+
+  /* ── Home panel: dikey iPad için 2-kolon (sol: göstergeler+lastik+harita, sağ: hero+kontroller) ── */
+  #p-home.active{display:grid;grid-template-columns:300px 1fr;grid-template-rows:auto auto auto;column-gap:14px;row-gap:0;align-items:start}
+  .dash-left{grid-column:1;grid-row:1/3;min-width:0}
+  .dash-map{grid-column:1;grid-row:3;min-width:0}
+  .dash-center{grid-column:2;grid-row:1;min-width:0}
+  .dash-right{grid-column:2;grid-row:2/4;min-width:0}
+
+  /* ── Drive panel: sol=bakım, sağ=gauge'lar ── */
+  #p-drive.active{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}
+  #p-drive.active>*:nth-child(-n+2){grid-column:1/-1}
+  /* Gauge boyutunu sınırla */
+  .gauge-card{padding:8px 4px 6px}
+  .gauge-card svg{max-width:85px;margin:0 auto;display:block}
+
+  /* ── Ayarlar 2-kolon ── */
+  #p-settings.active{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}
+  #p-settings.active>*:nth-child(-n+2){grid-column:1/-1}
+  .settings-left,.settings-right{min-width:0}
+
+  /* ── Otomasyon 2-kolon ── */
+  #p-auto.active{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}
+
+  /* ── Uygulamalar çoklu kolon ── */
+  #apps-list{display:grid;grid-template-columns:repeat(2,1fr);column-gap:16px}
+  .app-cat-hdr{grid-column:1/-1}
+
+  /* Status cards 4 kolon */
+  .scards{grid-template-columns:repeat(4,1fr)}
+  /* Modals centered */
+  #as-overlay{align-items:center;padding:20px}
+  .as-sheet{border-radius:var(--r);max-width:560px;width:100%}
+  /* Map taller */
+  .map-card iframe{height:220px}
+}
+/* ── Yatay iPad & masaüstü: 3-kolon dashboard ── */
+@media(min-width:1024px){
+  #p-home.active{grid-template-columns:320px 1fr 300px;grid-template-rows:auto auto}
+  .dash-left{grid-column:1;grid-row:1/3}
+  .dash-center{grid-column:2;grid-row:1}
+  .dash-right{grid-column:3;grid-row:1}
+  .dash-map{grid-column:2;grid-row:2}
+}
+@media(min-width:1200px){
+  body{max-width:100%;padding-left:40px;padding-right:40px}
+  nav{max-width:100%}
+  #p-home.active{grid-template-columns:340px 1fr 320px}
+  .gauge-card svg{max-width:100px}
+  #apps-list{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div id="scroll">
+
+<!-- â•â•â•â•â•â•â•â•â•â• ANA SAYFA â•â•â•â•â•â•â•â•â•â• -->
+<div class="panel active" id="p-home">
+
+<!-- CENTER: Araba + Yakıt/Servis (mobilde önce görünür) -->
+<div class="dash-center">
+  <div class="hero">
+    <div class="hero-header">
+      <div>
+        <div class="hero-name" id="vin-label"></div>
+        <div class="hero-model">2026 Mercedes E-Serisi (W214)</div>
+        <div class="hero-trim" id="hero-trim">E 180 · Exclusive</div>
+        <div class="hero-odo" id="hero-odo"><span>—</span></div>
+      </div>
+      <span class="hero-badge">W214</span>
+    </div>
+    <div class="hero-car">
+      <div style="position:relative;text-align:center">
+        <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:70%;height:28px;background:radial-gradient(ellipse,rgba(210,160,50,0.65) 0%,rgba(140,90,20,0.3) 55%,transparent 75%);filter:blur(10px)"></div>
+        <div style="position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:40%;height:3px;background:rgba(220,170,60,0.4);border-radius:50%;filter:blur(3px)"></div>
+        <img id="car-main-img" src="/static/car.webp?v=5" alt="Mercedes E-Class W214"
+          style="width:100%;max-width:340px;position:relative;
+                 filter:drop-shadow(0 12px 32px rgba(210,160,40,0.28)) drop-shadow(0 2px 10px rgba(0,0,0,0.9)) brightness(1.05) contrast(1.03);
+                 mix-blend-mode:normal">
+      </div>
+    </div>
+  </div>
+  <div class="hero-fuel-card">
+    <div class="hero-fuel-top">
+      <span>⛽</span>
+      <span id="hero-range">—</span>
+      <span class="hero-fuel-sep">·</span>
+      <span id="hero-fuel-pct">—</span>
+    </div>
+    <div class="hero-fuel-bar"><div class="hero-fuel-fill" id="hero-fuel-fill" style="width:0%"></div></div>
+    <div id="hero-live-row"><span class="live-dot" id="ldot"></span><span id="ltime" style="font-size:.6rem;color:rgba(255,255,255,.45)">Bağlanıyor…</span></div>
+    <div style="text-align:right;font-size:.62rem;margin-top:4px;color:rgba(255,255,255,.5)">Servis: <span id="hero-svc" style="color:rgba(255,255,255,.75);font-weight:700">—</span> km</div>
+  </div>
+</div><!-- /dash-center -->
+
+<!-- RIGHT: Hızlı Kontroller -->
+<div class="dash-right">
+  <div class="sec" style="margin-top:14px">Hızlı Kontroller</div>
+  <div class="ctrl-grid">
+    <button class="qcbtn" id="ctrl-lock" onclick="showSmartModal('lock')">
+      <div class="qcbtn-ic" id="qi-lock">🔒</div>
+      <div class="qcbtn-lbl">Kapılar</div>
+      <div class="qcbtn-st" id="qst-lock">—</div>
+    </button>
+    <button class="qcbtn" onclick="showSmartModal('engine')">
+      <div class="qcbtn-ic" id="qi-engine">⏻</div>
+      <div class="qcbtn-lbl">Motor</div>
+      <div class="qcbtn-st" id="qst-engine">—</div>
+    </button>
+    <button class="qcbtn" onclick="sendCmd('flash');showFarlarAnim()">
+      <div class="qcbtn-ic">💡</div>
+      <div class="qcbtn-lbl">Far Yak</div>
+      <div class="qcbtn-st"></div>
+    </button>
+    <button class="qcbtn" onclick="sendCmd('horn')">
+      <div class="qcbtn-ic">📯</div>
+      <div class="qcbtn-lbl">Korna</div>
+      <div class="qcbtn-st"></div>
+    </button>
+    <button class="qcbtn" onclick="showSmartModal('sunroof')">
+      <div class="qcbtn-ic">🌞</div>
+      <div class="qcbtn-lbl">Sunroof</div>
+      <div class="qcbtn-st" id="qst-sunroof">—</div>
+    </button>
+    <button class="qcbtn" onclick="showSmartModal('windows')">
+      <div class="qcbtn-ic">🪟</div>
+      <div class="qcbtn-lbl">Camlar</div>
+      <div class="qcbtn-st" id="qst-windows">—</div>
+    </button>
+  </div>
+</div><!-- /dash-right -->
+
+<!-- LEFT: Gauge'lar + Lastik Basınçları -->
+<div class="dash-left">
+  <div class="dial-row" style="margin-top:14px">
+    <div class="dial-card">
+      <svg viewBox="0 0 160 95" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 12 90 A 68 68 0 0 1 148 90" fill="none" stroke="#252530" stroke-width="10" stroke-linecap="round"/>
+        <path id="fuel-dial-arc" d="M 12 90 A 68 68 0 0 1 148 90" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 213.6"/>
+        <line x1="31" y1="55" x2="25" y2="50" stroke="#3a3a4a" stroke-width="1.5"/>
+        <line x1="62" y1="33" x2="59" y2="25" stroke="#3a3a4a" stroke-width="1.5"/>
+        <line x1="80" y1="22" x2="80" y2="14" stroke="#3a3a4a" stroke-width="1.5"/>
+        <line x1="98" y1="33" x2="101" y2="25" stroke="#3a3a4a" stroke-width="1.5"/>
+        <line x1="129" y1="55" x2="135" y2="50" stroke="#3a3a4a" stroke-width="1.5"/>
+        <text x="38" y="63" text-anchor="middle" fill="#4a4a60" font-size="7">20</text>
+        <text x="64" y="44" text-anchor="middle" fill="#4a4a60" font-size="7">40</text>
+        <text x="96" y="44" text-anchor="middle" fill="#4a4a60" font-size="7">60</text>
+        <text x="122" y="63" text-anchor="middle" fill="#4a4a60" font-size="7">80</text>
+        <line id="fuel-dial-needle" x1="80" y1="90" x2="20" y2="90" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="80" cy="90" r="7" fill="#12121e"/>
+        <circle cx="80" cy="90" r="3.5" fill="#f59e0b"/>
+        <text id="fuel-dial-val" x="80" y="78" text-anchor="middle" fill="#f8fafc" font-size="20" font-weight="800" font-family="system-ui,sans-serif">—</text>
+      </svg>
+      <div class="dial-lbl">⛽ Yakıt %</div>
+    </div>
+    <div class="dial-card">
+      <svg viewBox="0 0 160 95" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 12 90 A 68 68 0 0 1 148 90" fill="none" stroke="#252530" stroke-width="10" stroke-linecap="round"/>
+        <path id="oil-dial-arc" d="M 12 90 A 68 68 0 0 1 148 90" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 213.6"/>
+        <line x1="31" y1="55" x2="25" y2="50" stroke="#3a3a4a" stroke-width="1.5"/>
+        <line x1="80" y1="22" x2="80" y2="14" stroke="#3a3a4a" stroke-width="1.5"/>
+        <line x1="129" y1="55" x2="135" y2="50" stroke="#3a3a4a" stroke-width="1.5"/>
+        <text x="12" y="99" text-anchor="middle" fill="#4a4a60" font-size="7">L</text>
+        <text x="80" y="29" text-anchor="middle" fill="#4a4a60" font-size="7">MID</text>
+        <text x="148" y="99" text-anchor="middle" fill="#4a4a60" font-size="7">H</text>
+        <line id="oil-dial-needle" x1="80" y1="90" x2="20" y2="90" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="80" cy="90" r="7" fill="#12121e"/>
+        <circle cx="80" cy="90" r="3.5" fill="#22c55e"/>
+        <text id="oil-dial-val" x="80" y="78" text-anchor="middle" fill="#f8fafc" font-size="20" font-weight="800" font-family="system-ui,sans-serif">—</text>
+      </svg>
+      <div class="dial-lbl">🛢️ Yağ Seviyesi</div>
+    </div>
+  </div>
+
+  <div class="sec" style="margin-top:14px">Lastik Basınçları (PSI)</div>
+  <div class="tire-box">
+    <div class="tire-inner">
+      <div class="tire-side">
+        <div class="tire-val-wrap">
+          <div class="tire-pos">Ön Sol</div>
+          <div class="tire-num" id="t-fl">—</div>
+          <div class="tire-unit">PSI</div>
+        </div>
+        <div class="tire-val-wrap">
+          <div class="tire-pos">Arka Sol</div>
+          <div class="tire-num" id="t-rl">—</div>
+          <div class="tire-unit">PSI</div>
+        </div>
+      </div>
+      <div style="text-align:center;padding:0 2px">
+        <div style="position:relative;display:inline-block;width:100px">
+          <img src="/static/car_top.webp?v=2" style="width:100%;display:block">
+          <div id="svg-tfl" style="position:absolute;left:-13px;top:20%;width:10px;height:20%;background:#22c55e;border-radius:3px;border:1.5px solid #0a0d14"></div>
+          <div id="svg-tfr" style="position:absolute;right:-13px;top:20%;width:10px;height:20%;background:#22c55e;border-radius:3px;border:1.5px solid #0a0d14"></div>
+          <div id="svg-trl" style="position:absolute;left:-13px;top:60%;width:10px;height:20%;background:#22c55e;border-radius:3px;border:1.5px solid #0a0d14"></div>
+          <div id="svg-trr" style="position:absolute;right:-13px;top:60%;width:10px;height:20%;background:#22c55e;border-radius:3px;border:1.5px solid #0a0d14"></div>
+        </div>
+      </div>
+      <div class="tire-side">
+        <div class="tire-val-wrap">
+          <div class="tire-pos">Ön Sağ</div>
+          <div class="tire-num" id="t-fr">—</div>
+          <div class="tire-unit">PSI</div>
+        </div>
+        <div class="tire-val-wrap">
+          <div class="tire-pos">Arka Sağ</div>
+          <div class="tire-num" id="t-rr">—</div>
+          <div class="tire-unit">PSI</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /dash-left -->
+
+<!-- MAP: Mobilde en altta, desktop'ta orta sütun 2. satır -->
+<div class="dash-map">
+  <div class="sec">Konum</div>
+  <div class="map-card">
+    <iframe id="map-frame" src="about:blank" scrolling="no" allowfullscreen></iframe>
+    <div class="map-footer">
+      <span class="map-gps">GPS: <span id="coord-txt">—</span></span>
+      <a id="gmaps-link" class="map-link" href="#" target="_blank">Haritada Gör ↗</a>
+    </div>
+  </div>
+  <div id="media-wrap" style="display:none">
+    <div class="sec">Şimdi Oynatılıyor</div>
+    <div class="card" style="padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:12px">
+      <div id="media-art" style="width:48px;height:48px;border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0">🎵</div>
+      <div style="flex:1;min-width:0">
+        <div id="media-title" style="font-weight:700;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+        <div id="media-artist" style="font-size:.72rem;color:var(--muted2);margin-top:2px">—</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-shrink:0">
+        <button style="background:none;border:none;color:var(--text);font-size:1.3rem;cursor:pointer">⏮</button>
+        <button id="media-play-btn" style="background:none;border:none;color:var(--text);font-size:1.6rem;cursor:pointer">⏸</button>
+        <button style="background:none;border:none;color:var(--text);font-size:1.3rem;cursor:pointer">⏭</button>
+      </div>
+    </div>
+  </div>
+</div><!-- /dash-map -->
+
+</div><!-- /home -->
+
+<!-- â•â•â•â•â•â•â•â•â•â• KONTROLLER â•â•â•â•â•â•â•â•â•â• -->
+<div class="panel" id="p-ctrl">
+
+  <div class="sec" style="margin-top:14px">Kapı &amp; Kilit Sensörleri</div>
+  <div class="ctrl-car-wrap">
+    <div style="position:relative;display:inline-block;width:260px;height:315px">
+      <!-- Gerçek üstten görünüm fotoğrafı -->
+      <img src="/static/car_top.webp?v=2" style="position:absolute;width:106px;left:77px;top:12px">
+      <!-- Bağlantı çizgileri -->
+      <svg style="position:absolute;inset:0;width:260px;height:315px;pointer-events:none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Cam bağlantı çizgileri (ince) -->
+        <line x1="66" y1="74" x2="77" y2="74" stroke="#475569" stroke-width="1" stroke-dasharray="2,2"/>
+        <line x1="183" y1="74" x2="194" y2="74" stroke="#475569" stroke-width="1" stroke-dasharray="2,2"/>
+        <line x1="66" y1="154" x2="77" y2="154" stroke="#475569" stroke-width="1" stroke-dasharray="2,2"/>
+        <line x1="183" y1="154" x2="194" y2="154" stroke="#475569" stroke-width="1" stroke-dasharray="2,2"/>
+        <!-- Kapı bağlantı çizgileri -->
+        <line x1="66" y1="105" x2="77" y2="105" stroke="#475569" stroke-width="1.2" stroke-dasharray="2,2"/>
+        <line x1="183" y1="105" x2="194" y2="105" stroke="#475569" stroke-width="1.2" stroke-dasharray="2,2"/>
+        <line x1="66" y1="185" x2="77" y2="185" stroke="#475569" stroke-width="1.2" stroke-dasharray="2,2"/>
+        <line x1="183" y1="185" x2="194" y2="185" stroke="#475569" stroke-width="1.2" stroke-dasharray="2,2"/>
+        <!-- Bagaj bağlantı çizgisi -->
+        <line x1="130" y1="252" x2="130" y2="275" stroke="#475569" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </svg>
+      <!-- Cam pill göstergeleri (top:62, yükseklik:24) -->
+      <div id="w-svg-fl" style="position:absolute;left:14px;top:62px;width:52px;height:24px;border-radius:12px;background:#22c55e;border:1px solid #16a34a"></div>
+      <div id="w-svg-fr" style="position:absolute;right:14px;top:62px;width:52px;height:24px;border-radius:12px;background:#22c55e;border:1px solid #16a34a"></div>
+      <div id="w-svg-rl" style="position:absolute;left:14px;top:142px;width:52px;height:24px;border-radius:12px;background:#22c55e;border:1px solid #16a34a"></div>
+      <div id="w-svg-rr" style="position:absolute;right:14px;top:142px;width:52px;height:24px;border-radius:12px;background:#22c55e;border:1px solid #16a34a"></div>
+      <!-- Cam etiketleri -->
+      <div id="wlbl-fl" style="position:absolute;top:62px;left:14px;width:52px;height:24px;color:#fff;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:.42rem;opacity:0.85;line-height:1;letter-spacing:.06em;font-weight:700">CAM</span><span class="sv" style="font-size:.6rem;font-weight:800;line-height:1.3">Kapalı</span></div>
+      <div id="wlbl-fr" style="position:absolute;top:62px;right:14px;width:52px;height:24px;color:#fff;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:.42rem;opacity:0.85;line-height:1;letter-spacing:.06em;font-weight:700">CAM</span><span class="sv" style="font-size:.6rem;font-weight:800;line-height:1.3">Kapalı</span></div>
+      <div id="wlbl-rl" style="position:absolute;top:142px;left:14px;width:52px;height:24px;color:#fff;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:.42rem;opacity:0.85;line-height:1;letter-spacing:.06em;font-weight:700">CAM</span><span class="sv" style="font-size:.6rem;font-weight:800;line-height:1.3">Kapalı</span></div>
+      <div id="wlbl-rr" style="position:absolute;top:142px;right:14px;width:52px;height:24px;color:#fff;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:.42rem;opacity:0.85;line-height:1;letter-spacing:.06em;font-weight:700">CAM</span><span class="sv" style="font-size:.6rem;font-weight:800;line-height:1.3">Kapalı</span></div>
+      <!-- Kapı pill göstergeleri -->
+      <div id="d-svg-fl" style="position:absolute;left:14px;top:90px;width:52px;height:30px;border-radius:15px;background:#22c55e;border:1.5px solid #16a34a"></div>
+      <div id="d-svg-fr" style="position:absolute;right:14px;top:90px;width:52px;height:30px;border-radius:15px;background:#22c55e;border:1.5px solid #16a34a"></div>
+      <div id="d-svg-rl" style="position:absolute;left:14px;top:170px;width:52px;height:30px;border-radius:15px;background:#22c55e;border:1.5px solid #16a34a"></div>
+      <div id="d-svg-rr" style="position:absolute;right:14px;top:170px;width:52px;height:30px;border-radius:15px;background:#22c55e;border:1.5px solid #16a34a"></div>
+      <!-- Bagaj pill göstergesi -->
+      <div id="d-svg-trunk" style="position:absolute;left:104px;top:275px;width:52px;height:30px;border-radius:15px;background:#22c55e;border:1.5px solid #16a34a"></div>
+      <!-- Kapı etiketleri -->
+      <div id="dlbl-fl" style="position:absolute;top:90px;left:14px;width:52px;height:30px;color:#fff;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:.42rem;opacity:0.85;line-height:1;letter-spacing:.06em;font-weight:700">KAPI</span><span class="sv" style="font-size:.62rem;font-weight:800;line-height:1.3">Kapalı</span></div>
+      <div id="dlbl-fr" style="position:absolute;top:90px;right:14px;width:52px;height:30px;color:#fff;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:.42rem;opacity:0.85;line-height:1;letter-spacing:.06em;font-weight:700">KAPI</span><span class="sv" style="font-size:.62rem;font-weight:800;line-height:1.3">Kapalı</span></div>
+      <div id="dlbl-rl" style="position:absolute;top:170px;left:14px;width:52px;height:30px;color:#fff;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:.42rem;opacity:0.85;line-height:1;letter-spacing:.06em;font-weight:700">KAPI</span><span class="sv" style="font-size:.62rem;font-weight:800;line-height:1.3">Kapalı</span></div>
+      <div id="dlbl-rr" style="position:absolute;top:170px;right:14px;width:52px;height:30px;color:#fff;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:.42rem;opacity:0.85;line-height:1;letter-spacing:.06em;font-weight:700">KAPI</span><span class="sv" style="font-size:.62rem;font-weight:800;line-height:1.3">Kapalı</span></div>
+      <div id="dlbl-trunk" style="position:absolute;top:275px;left:104px;width:52px;height:30px;color:#fff;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:.42rem;opacity:0.85;line-height:1;letter-spacing:.06em;font-weight:700">BAGAJ</span><span class="sv" style="font-size:.62rem;font-weight:800;line-height:1.3">Kapalı</span></div>
+    </div>
+  </div>
+
+  <div class="sec">Kapılar &amp; Camlar</div>
+  <div class="dcards">
+    <div class="dcard"><div class="dcard-ic">⚙️</div><div class="dcard-label">Motor</div><div class="dcard-val" id="s-eng">—</div></div>
+    <div class="dcard"><div class="dcard-ic">🅿️</div><div class="dcard-label">El Freni</div><div class="dcard-val" id="s-park">—</div></div>
+    <div class="dcard"><div class="dcard-ic">🚪</div><div class="dcard-label">Kapılar</div><div class="dcard-val dval-ok" id="dc-doors">—</div></div>
+    <div class="dcard"><div class="dcard-ic">🪟</div><div class="dcard-label">Camlar</div><div class="dcard-val dval-ok" id="dc-wins">—</div></div>
+    <div class="dcard"><div class="dcard-ic">🌞</div><div class="dcard-label">Sunroof</div><div class="dcard-val" id="dc-sun">—</div></div>
+    <div class="dcard"><div class="dcard-ic">🧳</div><div class="dcard-label">Bagaj</div><div class="dcard-val" id="dc-deck">—</div></div>
+    <div class="dcard"><div class="dcard-ic">🚘</div><div class="dcard-label">Kaput</div><div class="dcard-val dval-ok">Kilitli</div></div>
+    <div class="dcard"><div class="dcard-ic">💧</div><div class="dcard-label">Silecek Suyu</div><div class="dcard-val" id="dc-washwater">—</div></div>
+  </div>
+
+</div><!-- /ctrl -->
+
+<!-- â•â•â•â•â•â•â•â•â•â• SÜRÜŞ â•â•â•â•â•â•â•â•â•â• -->
+<div class="panel" id="p-drive">
+
+  <div class="sec" style="margin-top:14px">Yolculuk Verileri</div>
+  <div class="trip-top">
+    <div class="ttcard">
+      <div class="ttcard-ic-wrap"><div class="ttcard-ic ic-green">⛽</div></div>
+      <div class="ttcard-label">Yakıt</div>
+      <div class="ttcard-val" id="dr-fuel">—</div>
+      <div class="ttcard-unit">%</div>
+    </div>
+    <div class="ttcard">
+      <div class="ttcard-ic-wrap"><div class="ttcard-ic ic-blue">🛣️</div></div>
+      <div class="ttcard-label">Kilometre</div>
+      <div class="ttcard-val" id="dr-odo">—</div>
+      <div class="ttcard-unit">km</div>
+    </div>
+    <div class="ttcard">
+      <div class="ttcard-ic-wrap"><div class="ttcard-ic ic-amber">📍</div></div>
+      <div class="ttcard-label">Menzil</div>
+      <div class="ttcard-val" id="dr-range">—</div>
+      <div class="ttcard-unit">km</div>
+    </div>
+  </div>
+
+  <div class="drive-left">
+    <div class="sec">Araç Bakımı</div>
+    <div class="bar-card">
+      <div class="bar-hdr">
+        <span class="bar-label">🛢️ Yağ Seviyesi</span>
+        <span class="bar-pct" id="oil-pct" style="color:var(--green)">—</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="oil-bar" style="width:0%;background:linear-gradient(90deg,#16a34a,#4ade80)"></div></div>
+    </div>
+    <div class="bar-card">
+      <div class="bar-hdr">
+        <span class="bar-label">⛽ Yakıt Seviyesi</span>
+        <span class="bar-pct" id="fuel-pct" style="color:var(--blue)">—</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="fuel-bar" style="width:0%;background:linear-gradient(90deg,#1d4ed8,#60a5fa)"></div></div>
+    </div>
+    <div class="sec">Hizmetler</div>
+    <div class="svc-card">
+      <div class="svc-left">
+        <div class="svc-ic ic-green">🛡️</div>
+        <span class="svc-label">Araç Sağlığı</span>
+      </div>
+      <span class="svc-val" id="health-val">İyi</span>
+    </div>
+    <div class="svc-card">
+      <div class="svc-left">
+        <div class="svc-ic ic-amber">🔋</div>
+        <span class="svc-label">Starter Akü</span>
+      </div>
+      <span class="svc-val" id="bat-val">—</span>
+    </div>
+    <div class="svc-card">
+      <div class="svc-left">
+        <div class="svc-ic ic-blue">🛑</div>
+        <span class="svc-label">Fren Hidroliği</span>
+      </div>
+      <span class="svc-val" id="dc-brake">—</span>
+    </div>
+    <div class="svc-card" style="margin-bottom:20px">
+      <div class="svc-left">
+        <div class="svc-ic ic-blue">🌡️</div>
+        <span class="svc-label">Soğutma Sıvısı</span>
+      </div>
+      <span class="svc-val" id="dc-coolant">—</span>
+    </div>
+  </div><!-- /drive-left -->
+
+  <div class="drive-right">
+    <div class="sec">Seyahat Detayları (Sıfırlamadan)</div>
+    <div class="gauge-row">
+      <div class="gauge-card">
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="#142b1d" stroke-width="7"/>
+          <circle id="g-dist-arc" cx="40" cy="40" r="30" fill="none" stroke="#22c55e" stroke-width="7" stroke-dasharray="0 188" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+          <text x="40" y="38" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800" id="g-dist-val">—</text>
+          <text x="40" y="50" text-anchor="middle" fill="#64748b" font-size="7">km</text>
+        </svg>
+        <div class="gauge-label">Trip Mesafe</div>
+        <div class="gauge-sub" id="g-dist-sub">— km</div>
+      </div>
+      <div class="gauge-card">
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="#152238" stroke-width="7"/>
+          <circle id="g-spd-arc" cx="40" cy="40" r="30" fill="none" stroke="#3b82f6" stroke-width="7" stroke-dasharray="0 188" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+          <text x="40" y="38" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800" id="g-spd-val">—</text>
+          <text x="40" y="50" text-anchor="middle" fill="#64748b" font-size="7">km/h</text>
+        </svg>
+        <div class="gauge-label">Ort. Hız</div>
+        <div class="gauge-sub" id="g-spd-sub">— km/h</div>
+      </div>
+      <div class="gauge-card">
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="#2d200d" stroke-width="7"/>
+          <circle id="g-cons-arc" cx="40" cy="40" r="30" fill="none" stroke="#f59e0b" stroke-width="7" stroke-dasharray="0 188" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+          <text x="40" y="38" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800" id="g-cons-val">—</text>
+          <text x="40" y="50" text-anchor="middle" fill="#64748b" font-size="6.5">L/100km</text>
+        </svg>
+        <div class="gauge-label">Tüketim</div>
+        <div class="gauge-sub" id="g-cons-sub">— L/100km</div>
+      </div>
+    </div>
+    <div class="sec">Seyahat Detayları (Start'tan)</div>
+    <div class="gauge-row">
+      <div class="gauge-card">
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="#142b1d" stroke-width="7"/>
+          <circle id="gs-dist-arc" cx="40" cy="40" r="30" fill="none" stroke="#22c55e" stroke-width="7" stroke-dasharray="0 188" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+          <text x="40" y="38" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800" id="gs-dist-val">—</text>
+          <text x="40" y="50" text-anchor="middle" fill="#64748b" font-size="7">km</text>
+        </svg>
+        <div class="gauge-label">Trip Mesafe</div>
+        <div class="gauge-sub" id="gs-dist-sub">— km</div>
+      </div>
+      <div class="gauge-card">
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="#152238" stroke-width="7"/>
+          <circle id="gs-spd-arc" cx="40" cy="40" r="30" fill="none" stroke="#3b82f6" stroke-width="7" stroke-dasharray="0 188" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+          <text x="40" y="38" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800" id="gs-spd-val">—</text>
+          <text x="40" y="50" text-anchor="middle" fill="#64748b" font-size="7">km/h</text>
+        </svg>
+        <div class="gauge-label">Ort. Hız</div>
+        <div class="gauge-sub" id="gs-spd-sub">— km/h</div>
+      </div>
+      <div class="gauge-card">
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="#2d200d" stroke-width="7"/>
+          <circle id="gs-cons-arc" cx="40" cy="40" r="30" fill="none" stroke="#f59e0b" stroke-width="7" stroke-dasharray="0 188" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+          <text x="40" y="38" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800" id="gs-cons-val">—</text>
+          <text x="40" y="50" text-anchor="middle" fill="#64748b" font-size="6.5">L/100km</text>
+        </svg>
+        <div class="gauge-label">Tüketim</div>
+        <div class="gauge-sub" id="gs-cons-sub">— L/100km</div>
+      </div>
+    </div>
+  </div><!-- /drive-right -->
+
+</div><!-- /drive -->
+
+<!-- â•â•â•â•â•â•â•â•â•â• AYARLAR â•â•â•â•â•â•â•â•â•â• -->
+<div class="panel" id="p-settings">
+
+  <div class="sec" style="margin-top:14px">Komut Geçmişi</div>
+  <div class="hist-card" id="cmd-hist">
+    <div style="font-size:.78rem;color:var(--muted)">Henüz komut gönderilmedi</div>
+  </div>
+
+  <div class="settings-left">
+    <div class="set-card">
+      <div class="set-title">Araç PIN</div>
+      <div class="sfield"><label>PIN</label><input id="s-pin" type="password" placeholder="••••••" maxlength="6"></div>
+      <button class="save-btn" onclick="saveSettings()">Kaydet</button>
+    </div>
+    <div class="set-card" style="margin-bottom:16px">
+      <div class="set-title">Sistem Durumu</div>
+      <div id="sys-status-wrap" style="display:flex;flex-direction:column;gap:8px;font-size:.78rem">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="color:var(--muted)">HA Bağlantısı</span>
+          <span id="sys-token-status" style="font-weight:600">—</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="color:var(--muted)">Veri modu</span>
+          <span id="sys-token-exp" style="color:var(--muted)">—</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="color:var(--muted)">Son veri</span>
+          <span id="sys-block" style="color:var(--muted)">—</span>
+        </div>
+      </div>
+      <button onclick="loadSysStatus()" style="margin-top:10px;width:100%;background:var(--card2);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);padding:9px;font-size:.82rem;cursor:pointer">Yenile</button>
+    </div>
+    <div class="set-card" style="margin-bottom:16px">
+      <div class="set-title">Loglar</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:10px">Sistem loglarını görüntüle</div>
+      <a href="/logs" target="_blank" style="display:block;text-align:center;text-decoration:none;width:100%;background:var(--card2);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);padding:9px;font-size:.82rem;cursor:pointer;box-sizing:border-box">Logları Aç ↗</a>
+    </div>
+  </div><!-- /settings-left -->
+
+  <div class="settings-right">
+    <div class="set-card" style="margin-bottom:20px">
+      <div class="set-title">Mercedes Hesapları</div>
+      <div style="font-size:.73rem;color:var(--muted);margin-bottom:10px">Uygulama kurma/kaldırma için kullanılacak hesabı seçin</div>
+      <div id="accounts-list"><div style="font-size:.78rem;color:var(--muted)">Yükleniyor…</div></div>
+      <div style="margin-top:10px;padding:10px;background:var(--bg2);border-radius:var(--r2);border:1px solid var(--border)">
+        <div style="font-size:.7rem;color:var(--muted);margin-bottom:6px">Yeni hesap eklemek için QNAP SSH'ta:</div>
+        <code style="font-size:.68rem;color:var(--muted2);display:block;word-break:break-all">python -m mbclient add-account --email hesap@ornek.com</code>
+      </div>
+      <button onclick="loadAccounts()" style="margin-top:10px;width:100%;background:var(--card2);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);padding:9px;font-size:.82rem;cursor:pointer">Yenile</button>
+    </div>
+    <div class="set-card" style="margin-bottom:20px">
+      <div class="set-title">HA Bağlantısı</div>
+      <div id="settings-info"><div style="font-size:.78rem;color:var(--muted)">Yükleniyor…</div></div>
+      <button onclick="doReconnect()" id="relogin-btn" style="margin-top:12px;width:100%;background:var(--blue);border:none;border-radius:var(--r2);color:#fff;padding:11px;font-size:.88rem;font-weight:600;cursor:pointer">HA'ya Yeniden Bağlan</button>
+    </div>
+    <div class="set-card" style="margin-bottom:16px">
+      <div class="set-title">Bildirimler</div>
+      <div id="push-status" style="font-size:.78rem;color:var(--muted);margin-bottom:10px">Yükleniyor…</div>
+      <button id="push-btn" onclick="togglePush()" style="width:100%;background:var(--blue);border:none;border-radius:var(--r2);color:#fff;padding:11px;font-size:.88rem;font-weight:600;cursor:pointer">Bildirimleri Etkinleştir</button>
+      <button id="push-test-btn" onclick="sendTestPush()" style="display:none;margin-top:8px;width:100%;background:var(--card2);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);padding:10px;font-size:.85rem;cursor:pointer">Test Bildirimi Gönder</button>
+      <div id="push-server-info" style="font-size:.72rem;color:var(--muted);margin-top:8px;display:none"></div>
+    </div>
+    <div class="set-card" style="margin-bottom:16px">
+      <div class="set-title">Oturum</div>
+      <button onclick="doLogout()" style="width:100%;background:var(--card2);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);padding:9px;font-size:.82rem;cursor:pointer">Çıkış Yap</button>
+    </div>
+  </div><!-- /settings-right -->
+
+</div><!-- /settings -->
+
+<div class="panel" id="p-auto">
+
+  <div class="auto-left">
+    <!-- Kapı Açılma Animasyonu -->
+    <div class="auto-card">
+      <div class="auto-hdr">
+        <div>
+          <div class="auto-title">🔓 Kilit Animasyonu</div>
+          <div class="auto-desc">Araç kilidi açılınca kapı açılma, kilitlenince kapı kapanma animasyonu gösterir.</div>
+        </div>
+        <span class="auto-status off" id="da-status">Pasif</span>
+      </div>
+      <div style="border-radius:var(--r2);overflow:hidden;margin-bottom:12px;background:linear-gradient(155deg,#1a1308 0%,#0a0805 100%);border:1px solid rgba(210,160,50,0.22)">
+        <img src="/static/door_open.webp" style="width:100%;display:block;opacity:0.85;filter:drop-shadow(0 4px 12px rgba(201,168,76,0.25))">
+      </div>
+      <div class="tog" onclick="toggleDA()">
+        <div class="tog-track" id="da-track"><div class="tog-thumb"></div></div>
+        <span class="tog-lbl" id="da-lbl">Kapalı</span>
+      </div>
+    </div>
+    <!-- Özel Otomasyonlar -->
+    <div class="ca-sec">ÖZEL OTOMASYONLAR</div>
+    <div id="ca-list"></div>
+    <button class="ca-add-btn" onclick="openCaBuilder()">＋ Özel Otomasyon Ekle</button>
+  </div><!-- /auto-left -->
+
+  <div class="auto-right">
+    <!-- Auto-Lock -->
+    <div class="auto-card">
+      <div class="auto-hdr">
+        <div>
+          <div class="auto-title">🔒 Otomatik Kilitleme</div>
+          <div class="auto-desc">Kontak kapalı, el freni çekili, şoför kapısı açılıp kapandıktan belirlenen süre sonra kapıları kilitler.</div>
+        </div>
+        <span class="auto-status off" id="al-status">Pasif</span>
+      </div>
+      <div class="delay-row">
+        <span class="delay-unit">Gecikme:</span>
+        <input class="delay-inp" id="al-delay" type="number" min="1" max="60" value="2" onchange="saveAuto()">
+        <span class="delay-unit">saniye</span>
+      </div>
+      <div class="tog" onclick="toggleAL()">
+        <div class="tog-track" id="al-track"><div class="tog-thumb"></div></div>
+        <span class="tog-lbl" id="al-lbl">Kapalı</span>
+      </div>
+    </div>
+
+    <!-- Auto-Start -->
+    <div class="auto-card">
+      <div class="auto-hdr">
+        <div>
+          <div class="auto-title">⚡ Uzaktan Çalıştırma Zamanlaması</div>
+          <div class="auto-desc">Seçili günlerde ve saatlerde motoru uzaktan çalıştırır.</div>
+        </div>
+        <span class="auto-status off" id="as-status">Pasif</span>
+      </div>
+      <div class="tog" onclick="toggleAS('start')" style="margin-bottom:12px">
+        <div class="tog-track" id="as-track"><div class="tog-thumb"></div></div>
+        <span class="tog-lbl" id="as-lbl">Kapalı</span>
+      </div>
+      <div id="as-scheds"></div>
+      <button class="add-sched" onclick="addSched('start')">+ Saat Ekle</button>
+    </div>
+
+    <!-- Auto-Stop -->
+    <div class="auto-card">
+      <div class="auto-hdr">
+        <div>
+          <div class="auto-title">⏹ Uzaktan Durdurma Zamanlaması</div>
+          <div class="auto-desc">Seçili günlerde ve saatlerde motoru uzaktan durdurur.</div>
+        </div>
+        <span class="auto-status off" id="ap-status">Pasif</span>
+      </div>
+      <div class="tog" onclick="toggleAS('stop')" style="margin-bottom:12px">
+        <div class="tog-track" id="ap-track"><div class="tog-thumb"></div></div>
+        <span class="tog-lbl" id="ap-lbl">Kapalı</span>
+      </div>
+      <div id="ap-scheds"></div>
+      <button class="add-sched" onclick="addSched('stop')">+ Saat Ekle</button>
+    </div>
+  </div><!-- /auto-right -->
+
+</div><!-- /auto -->
+
+<!-- ══════════ UYGULAMALAR ══════════ -->
+<div class="panel" id="p-apps">
+  <div id="apps-list"></div>
+  <div class="apps-refresh-wrap">
+    <button class="apps-refresh-btn" id="apps-refresh-btn" onclick="refreshApps()">
+      <span id="apps-spin" style="display:inline-block">↻</span>
+      <span>Yenile</span>
+    </button>
+  </div>
+</div><!-- /apps -->
+
+</div><!-- #scroll -->
+
+<!-- â•â• NAV â•â• -->
+<nav>
+  <button class="nbtn active" id="nav-home" onclick="switchPanel('home',this)">
+    <span class="nic">🏠</span><span class="nlbl">Ana Sayfa</span>
+  </button>
+  <button class="nbtn" id="nav-ctrl" onclick="switchPanel('ctrl',this)">
+    <span class="nic">🎛️</span><span class="nlbl">Kontroller</span>
+  </button>
+  <button class="nbtn" id="nav-drive" onclick="switchPanel('drive',this)">
+    <span class="mb-star-btn">✦</span><span class="nlbl" style="margin-top:2px">Sürüş</span>
+  </button>
+  <button class="nbtn" id="nav-settings" onclick="switchPanel('settings',this)">
+    <span class="nic">⚙️</span><span class="nlbl">Ayarlar</span>
+  </button>
+  <button class="nbtn" id="nav-auto" onclick="switchPanel('auto',this)">
+    <span class="nic">⚡</span><span class="nlbl">Otomasyon</span>
+  </button>
+  <button class="nbtn" id="nav-apps" onclick="switchPanel('apps',this)">
+    <span class="nic">📱</span><span class="nlbl">Uygulamalar</span>
+  </button>
+</nav>
+
+<div id="as-overlay" onclick="hideActionSheet(event)">
+  <div class="as-sheet">
+    <div class="as-title" id="as-title">—</div>
+    <div class="as-actions" id="as-actions"></div>
+  </div>
+</div>
+
+<div id="conf-overlay">
+  <div class="conf-box">
+    <div class="conf-icon" id="conf-icon">⚠️</div>
+    <div class="conf-title" id="conf-title">—</div>
+    <div class="conf-msg" id="conf-msg">—</div>
+    <div class="conf-btns">
+      <button class="conf-cancel" id="conf-cancel">İptal</button>
+      <button class="conf-ok" id="conf-ok">Onayla</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+
+<script>
+const API='';
+let currentVin=null, currentPos=null, cmdHistory=[], currentData=null;
+
+async function apiFetch(url, opts={}) {
+  const r = await fetch(url, opts);
+  if (r.status === 401) { window.location.href = '/login'; return null; }
+  return r;
+}
+
+const CMD_TR={
+  lock:'Kapılar Kilitlendi',unlock:'Kapılar Açıldı',
+  flash:'Farlar Yandı',horn:'Korna Çalındı',
+  start:'Motor Çalıştırıldı',stop:'Motor Durduruldu',
+  sunroof_open:'Tavan Açıldı',sunroof_close:'Tavan Kapatıldı',sunroof_vent:'Tavan Havalandırma',
+  window_open:'Camlar Açıldı',window_close:'Camlar Kapatıldı',window_vent:'Camlar Havalandırma',
+};
+const TYPE_TR={
+  SIGPOSSTART:'Far / Korna',DOORS_LOCK:'Kapılar Kilitlendi',DOORS_UNLOCK:'Kapılar Açıldı',
+  ENGINE_START:'Motor Çalıştırıldı',ENGINE_STOP:'Motor Durduruldu',
+  LOCK:'Kapılar Kilitlendi',UNLOCK:'Kapılar Açıldı',
+  SUNROOF_OPEN:'Tavan Açıldı',SUNROOF_CLOSE:'Tavan Kapatıldı',SUNROOF_LIFT:'Tavan Havalandırma',
+  WINDOWS_OPEN:'Camlar Açıldı',WINDOWS_CLOSE:'Camlar Kapatıldı',WINDOWS_VENTILATE:'Camlar Havalandırma',
+};
+function cmdLabel(cmd,apiType){return CMD_TR[cmd]??TYPE_TR[apiType]??TYPE_TR[cmd]??apiType??cmd;}
+
+// clock
+function tickClock(){const cl=document.getElementById('clock');if(cl)cl.textContent=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
+tickClock(); setInterval(tickClock,10000);
+
+// weather (OpenMeteo, free, no key)
+let _wxLat=39.79,_wxLon=32.44,_wxLoaded=false;
+function wxIcon(c){if(c===0)return'☀️';if(c<=2)return'⛅';if(c===3)return'☁️';if(c<=48)return'🌫️';if(c<=67)return'🌧️';if(c<=77)return'❄️';if(c<=82)return'🌦️';return'⛈️';}
+async function fetchWeather(){
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${_wxLat}&longitude=${_wxLon}&current=temperature_2m,weathercode&timezone=auto&forecast_days=1`);
+    const d=await r.json();
+    const wi=document.getElementById('wx-ic');if(wi)wi.textContent=wxIcon(d.current.weathercode);
+    const wt=document.getElementById('wx-tmp');if(wt)wt.textContent=Math.round(d.current.temperature_2m)+'°';
+  }catch(e){}
+}
+fetchWeather();
+setInterval(fetchWeather,30*60*1000);
+
+// nav send
+
+// media update
+function updateMedia(c){
+  const wrap=document.getElementById('media-wrap');
+  if(!wrap)return;
+  const m=c.media;
+  if(!m||!m.title){wrap.style.display='none';return;}
+  wrap.style.display='';
+  document.getElementById('media-title').textContent=m.title||'—';
+  document.getElementById('media-artist').textContent=m.artist||'—';
+}
+
+// panel
+function switchPanel(name,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('p-'+name).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('scroll').scrollTop=0;
+  if(name==='home'){updateMap();}
+  if(name==='settings'){loadSettings();_updatePushUI();loadSysStatus();loadAccounts();}
+  if(name==='apps'){loadApps();}
+}
+
+// toast
+function toast(msg,type='ok'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='show '+type;
+  clearTimeout(el._t);el._t=setTimeout(()=>el.className='',3000);
+}
+
+// gauge
+function setGauge(arcId,valId,subId,val,max,decimals=1,unit=''){
+  const n=val!=null?+val:null;
+  const circ=2*Math.PI*30;
+  const pct=Math.min(1,Math.max(0,(n??0)/max));
+  document.getElementById(arcId).setAttribute('stroke-dasharray',`${pct*circ} ${circ}`);
+  document.getElementById(valId).textContent=n!=null&&!isNaN(n)?n.toFixed(decimals):'—';
+  if(subId)document.getElementById(subId).textContent=n!=null&&!isNaN(n)?(n.toFixed(decimals)+' '+unit):'—';
+}
+
+// semicircle dial gauge (home panel)
+function setDialGauge(arcId,needleId,valTextId,v,max){
+  const pct=v!=null?Math.min(1,Math.max(0,+v/max)):0;
+  const arcLen=Math.PI*68;
+  const arcEl=document.getElementById(arcId);
+  if(arcEl)arcEl.setAttribute('stroke-dasharray',`${(pct*arcLen).toFixed(1)} ${arcLen.toFixed(1)}`);
+  const needleEl=document.getElementById(needleId);
+  if(needleEl){
+    const alpha=(1-pct)*Math.PI;
+    needleEl.setAttribute('x2',(80+60*Math.cos(alpha)).toFixed(1));
+    needleEl.setAttribute('y2',(90-60*Math.sin(alpha)).toFixed(1));
+  }
+  const valEl=document.getElementById(valTextId);
+  if(valEl)valEl.textContent=v!=null?Math.round(+v):'—';
+}
+
+// tire color
+function tireColor(v){
+  if(v==null)return'#64748b';
+  return +v<28?'#ef4444':+v<31?'#f59e0b':'#22c55e';
+}
+
+// door color
+function doorColor(open){return open?'#ef4444':'#22c55e';}
+
+// setLive
+function setLive(live){
+  document.getElementById('ldot').className='live-dot'+(live?' on':'');
+  document.getElementById('ltime').textContent=live?new Date().toLocaleTimeString('tr-TR'):'bağlantı yok';
+}
+
+// door overall text
+function doorOverallText(v){
+  const m={0:'Kapalı',1:'Kapalı',2:'Açık',3:'Aralık'};
+  return m[v]??'—';
+}
+
+// individual window detail string — returns null if all closed or all same state
+function winDetail(w){
+  if(!w)return null;
+  const lbl={fl:'Ön Sol',fr:'Ön Sağ',rl:'Arka Sol',rr:'Arka Sağ'};
+  const open=Object.entries(w).filter(([,v])=>v!=null&&v!==0&&v!==2);
+  if(!open.length)return null;
+  if(open.length===4)return null;
+  return open.map(([k,v])=>lbl[k]+(v===3?' hav.':' açık')).join(', ');
+}
+
+// load status
+async function loadStatus(){
+  try{
+    const res=await apiFetch(API+'/status');
+    if(!res||!res.ok)throw new Error(res?await res.text():'');
+    const cars=await res.json();
+    if(!cars.length){setLive(false);return;}
+    const c=cars[0];
+    currentData=c;
+    autoLockCheck(c);
+    doorAnimCheck(c);
+    engineAnimCheck(c);
+    updateMedia(c);
+    currentVin=c.vin;
+    setLive(true);
+
+    // hero
+    document.getElementById('vin-label').textContent=c.vin;
+    const ignMap={lock:'Kapalı',off:'Off',accessory:'Aksesuar',on:'On',start:'Çalışıyor'};
+    document.getElementById('hero-trim').textContent='E 180  ·  Exclusive';
+    const odoEl=document.getElementById('hero-odo');
+    if(odoEl){
+      const odoStr=c.odometer_km!=null?c.odometer_km.toLocaleString('tr-TR')+' km':'—';
+      const lockIcon=c.locked===true?'🔒':c.locked===false?'🔓':'';
+      const parkEngaged=c.parking_brake===1;
+      const sep='<span style="color:rgba(255,255,255,.22)"> · </span>';
+      let parts=[`<span>${odoStr}</span>`];
+      if(lockIcon)parts.push(`<span style="font-size:1.05rem;filter:drop-shadow(0 0 4px rgba(255,255,255,.55))">${lockIcon}</span>`);
+      parts.push(`<span style="color:${parkEngaged?'#ef4444':'rgba(255,255,255,.45)'};font-weight:${parkEngaged?'800':'500'};font-size:1.05rem">Ⓟ</span>`);
+      odoEl.innerHTML=parts.join(sep);
+    }
+
+    // status cards (kontroller panel)
+    const sEng=document.getElementById('s-eng');
+    if(sEng){sEng.textContent=c.engine_running?'Çalışıyor':'Kapalı';sEng.className='dcard-val '+(c.engine_running?'dval-ok':'dval-warn');}
+    const sPark=document.getElementById('s-park');
+    if(sPark){sPark.textContent=c.parking_brake===1?'Çekilmiş':'Serbest';sPark.className='dcard-val '+(c.parking_brake===1?'dval-warn':'dval-ok');}
+
+    // quick button status labels
+    if(c.locked!==null&&c.locked!==undefined){
+      if(Date.now()>=_lockIgnoreUntil){_lastKnownLocked=c.locked;}
+      else if(c.locked===_lastKnownLocked){_lockIgnoreUntil=0;}
+    }
+    const qstLock=document.getElementById('qst-lock');
+    const _lk=Date.now()<_lockIgnoreUntil?_lastKnownLocked:(c.locked!==null&&c.locked!==undefined?c.locked:_lastKnownLocked);
+    if(qstLock)qstLock.textContent=_lk===true?'Kilitli':_lk===false?'Kilit Açık':'—';
+    const qiLock=document.getElementById('qi-lock');
+    if(qiLock)qiLock.textContent=_lk===false?'🔓':'🔒';
+    const ctrlLock=document.getElementById('ctrl-lock');
+    if(ctrlLock)ctrlLock.classList.toggle('qcbtn-active',_lk===true);
+    const qstEng=document.getElementById('qst-engine');
+    if(qstEng)qstEng.textContent=c.engine_running?'Çalışıyor':'Kapalı';
+    const qiEng=document.getElementById('qi-engine');
+    if(qiEng)qiEng.style.color=c.engine_running?'var(--green)':'';
+    const qstSun=document.getElementById('qst-sunroof');
+    if(qstSun)qstSun.textContent=c.sunroof==='closed'?'Kapalı':c.sunroof==='open'?'Açık':c.sunroof?'Havalandırma':'—';
+    const wins=c.windows_overall;
+    const qstWin=document.getElementById('qst-windows');
+    if(qstWin){
+      const _wdet=winDetail(c.windows);
+      qstWin.textContent=wins==null?'—':_wdet||(wins<=1?'Kapalı':wins===3?'Havalandırma':'Açık');
+    }
+
+    // tires
+    ['fl','fr','rl','rr'].forEach(k=>{
+      const v=c.tires?.[k];
+      const el=document.getElementById('t-'+k);
+      if(el){el.textContent=v??'—';el.style.color=tireColor(v);}
+      const sv=document.getElementById('svg-t'+k);
+      if(sv)sv.style.background=tireColor(v);
+    });
+
+    // kontroller
+    setDoorCard('dc-doors',c.doors_overall);
+    const _winDet=winDetail(c.windows);
+    if(_winDet){setDoorCardRaw('dc-wins',_winDet,'dval-warn');}
+    else{setDoorCard('dc-wins',c.windows_overall);}
+    const sunTxt=c.sunroof==='closed'?'Kapalı':c.sunroof==='open'?'Açık':c.sunroof?'Havalandırma':'—';
+    const sunCls=c.sunroof==='closed'?'dval-ok':'dval-warn';
+    setDoorCardRaw('dc-sun',sunTxt,sunCls);
+    setDoorCardRaw('dc-deck',c.decklid_open?'Açık':'Kapalı',c.decklid_open?'dval-bad':'dval-ok');
+
+    // individual door SVG + labels
+    ['fl','fr','rl','rr'].forEach(k=>{
+      const d=c.doors?.[k];
+      const open=d?.open;
+      const sv=document.getElementById('d-svg-'+k);
+      if(sv){sv.style.background=doorColor(open);sv.style.borderColor=open?'#991b1b':'#16a34a';}
+      const lbl=document.getElementById('dlbl-'+k);
+      if(lbl){const t=lbl.querySelector('.sv');(t?t:lbl).textContent=open?'Açık':'Kapalı';}
+    });
+
+    // individual window SVG + labels
+    ['fl','fr','rl','rr'].forEach(k=>{
+      const v=c.windows?.[k];
+      const wsv=document.getElementById('w-svg-'+k);
+      const wlbl=document.getElementById('wlbl-'+k);
+      if(v==null){return;}
+      let bg,border,txt;
+      if(v===0||v===2){bg='#22c55e';border='#16a34a';txt='Kapalı';}
+      else if(v===3){bg='#3b82f6';border='#2563eb';txt='Hav.';}
+      else{bg='#f97316';border='#ea580c';txt='Açık';}
+      if(wsv){wsv.style.background=bg;wsv.style.borderColor=border;}
+      if(wlbl){const wt=wlbl.querySelector('.sv');(wt?wt:wlbl).textContent=txt;}
+    });
+
+    // trunk
+    const trunkOpen=c.decklid_open;
+    const trunkSv=document.getElementById('d-svg-trunk');
+    if(trunkSv){trunkSv.style.background=doorColor(trunkOpen);trunkSv.style.borderColor=trunkOpen?'#991b1b':'#16a34a';}
+    const trunkLbl=document.getElementById('dlbl-trunk');
+    if(trunkLbl){const tt=trunkLbl.querySelector('.sv');(tt?tt:trunkLbl).textContent=trunkOpen?'Açık':'Kapalı';}
+
+    // drive
+    const fuel=c.fuel_percent;
+    document.getElementById('dr-fuel').textContent=fuel??'—';
+    document.getElementById('dr-odo').textContent=c.odometer_km!=null?c.odometer_km.toLocaleString('tr-TR'):'—';
+    document.getElementById('dr-range').textContent=c.range_km??'—';
+    document.getElementById('fuel-pct').textContent=fuel!=null?'%'+fuel:'—';
+    document.getElementById('fuel-bar').style.width=(fuel??0)+'%';
+    // hero fuel card
+    const hRange=document.getElementById('hero-range');
+    const hPct=document.getElementById('hero-fuel-pct');
+    const hFill=document.getElementById('hero-fuel-fill');
+    if(hRange)hRange.textContent=c.range_km!=null?c.range_km+' km':'—';
+    if(hPct)hPct.textContent=fuel!=null?'%'+fuel:'—';
+    if(hFill)hFill.style.width=(fuel??0)+'%';
+    const svcEl=document.getElementById('hero-svc');
+    if(svcEl)svcEl.textContent=c.service_km!=null?c.service_km.toLocaleString('tr-TR'):'—';
+    // dial gauges
+    setDialGauge('fuel-dial-arc','fuel-dial-needle','fuel-dial-val',fuel,100);
+    const oil=c.oil_level_percent;
+    setDialGauge('oil-dial-arc','oil-dial-needle','oil-dial-val',oil,100);
+    document.getElementById('oil-pct').textContent=oil!=null?'%'+oil:'—';
+    document.getElementById('oil-bar').style.width=(oil??0)+'%';
+
+    // gauges reset
+    const tr=c.trip_reset??{};
+    if(tr.distance  !=null)setGauge('g-dist-arc','g-dist-val','g-dist-sub',tr.distance,  200,1,'km');
+    if(tr.avg_speed !=null)setGauge('g-spd-arc', 'g-spd-val', 'g-spd-sub', tr.avg_speed, 130,1,'km/h');
+    if(tr.consumption!=null)setGauge('g-cons-arc','g-cons-val','g-cons-sub',tr.consumption,15,1,'L/100km');
+    // gauges start
+    const ts=c.trip_start??{};
+    if(ts.distance  !=null)setGauge('gs-dist-arc','gs-dist-val','gs-dist-sub',ts.distance,  200,1,'km');
+    if(ts.avg_speed !=null)setGauge('gs-spd-arc', 'gs-spd-val', 'gs-spd-sub', ts.avg_speed, 130,1,'km/h');
+    if(ts.consumption!=null)setGauge('gs-cons-arc','gs-cons-val','gs-cons-sub',ts.consumption,15,1,'L/100km');
+
+    // fluid warnings
+    const wb=document.getElementById('dc-washwater');
+    if(wb){const w=c.washwater_warning;wb.textContent=w?'Düşük':'Tamam';wb.className='dcard-val '+(w?'dval-warn':'dval-ok');}
+    const bf=document.getElementById('dc-brake');
+    if(bf){bf.textContent=c.low_brake_fluid?'Düşük ⚠️':'Tamam';bf.className='dcard-val '+(c.low_brake_fluid?'dval-warn':'dval-ok');}
+    const cl=document.getElementById('dc-coolant');
+    if(cl){cl.textContent=c.low_coolant?'Düşük ⚠️':'Tamam';cl.className='dcard-val '+(c.low_coolant?'dval-warn':'dval-ok');}
+
+    // battery
+    const batMap={unknown:'—',green:'İyi 🟢',yellow:'Orta 🟡',red:'Zayıf 🔴'};
+    document.getElementById('bat-val').textContent=batMap[c.starter_battery]??'—';
+
+    // position
+    if(c.position?.lat&&c.position?.lon){
+      currentPos=c.position;
+      if(!_wxLoaded){_wxLat=c.position.lat;_wxLon=c.position.lon;_wxLoaded=true;fetchWeather();}
+      updateMap();
+    }
+
+    // last command
+    if(c.last_command&&!cmdHistory.length){
+      const rawT=c.last_command.type??'';
+      const h={type:TYPE_TR[rawT]??rawT??'Komut',state:c.last_command.state,time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})};
+      cmdHistory.unshift(h);
+      renderHistory();
+    }
+
+  }catch(e){setLive(false);toast('Hata: '+e.message,'err');}
+}
+
+function setDoorCard(id,v){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.textContent=doorOverallText(v);
+  el.className='dcard-val '+(v!=null?(v<=1?'dval-ok':'dval-bad'):'');
+}
+function setDoorCardRaw(id,txt,cls){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.textContent=txt;el.className='dcard-val '+cls;
+}
+
+// history
+function renderHistory(){
+  const el=document.getElementById('cmd-hist');
+  if(!cmdHistory.length)return;
+  el.innerHTML=cmdHistory.map(h=>`
+    <div class="hist-row">
+      <span class="hist-type"><span class="hist-dot" style="background:${h.state==='FINISHED'?'var(--green)':'var(--red)'}"></span>${h.type}</span>
+      <span>
+        <span class="${h.state==='FINISHED'?'hist-state-ok':'hist-state-fail'}">${h.state==='FINISHED'?'Başarılı':'Başarısız'}</span>
+        <span class="hist-time">${h.time}</span>
+      </span>
+    </div>`).join('');
+}
+
+// map
+function updateMap(){
+  if(!currentPos?.lat||!currentPos?.lon){document.getElementById('coord-txt').textContent='Konum yok';return;}
+  const{lat,lon}=currentPos;
+  document.getElementById('coord-txt').textContent=`${(+lat).toFixed(5)}, ${(+lon).toFixed(5)}`;
+  document.getElementById('gmaps-link').href=`https://maps.google.com/?q=${lat},${lon}`;
+  const d=0.006;
+  // ~100m hassasiyetle yuvarlama: GPS jitter'ı haritayı sürekli yeniden yüklemesin
+  const rlat=Math.round(+lat*1000)/1000, rlon=Math.round(+lon*1000)/1000;
+  const newSrc=`https://www.openstreetmap.org/export/embed.html?bbox=${rlon-d},${rlat-d},${rlon+d},${rlat+d}&layer=mapnik&marker=${rlat},${rlon}`;
+  const frame=document.getElementById('map-frame');
+  if(frame.src!==newSrc){frame.src=newSrc;}
+}
+
+// action sheet
+let _asActions=[];
+function showActionSheet(title,actions){
+  document.getElementById('as-title').textContent=title;
+  _asActions=actions;
+  document.getElementById('as-actions').innerHTML=actions.map((a,i)=>
+    `<button class="as-btn ${a.style}" onclick="asAction(${i})">${a.label}</button>`
+  ).join('');
+  document.getElementById('as-overlay').classList.add('show');
+}
+function asAction(i){
+  hideActionSheet();
+  const a=_asActions[i];
+  if(a&&a.fn)a.fn();
+}
+function hideActionSheet(e){
+  if(e&&e.target!==document.getElementById('as-overlay'))return;
+  document.getElementById('as-overlay').classList.remove('show');
+}
+
+function showSmartModal(type){
+  const c=currentData;
+  if(type==='lock'){
+    const locked=c?.locked;
+    const title='Kapılar  ·  '+(locked===true?'Kilitli':locked===false?'Açık':'—');
+    if(locked===true){
+      showActionSheet(title,[
+        {label:'🔓 Kilidi Aç',style:'g',fn:()=>sendCmd('unlock')},
+        {label:'İptal',style:'cancel',fn:null}
+      ]);
+    }else{
+      showActionSheet(title,[
+        {label:'🔒 Kilitle',style:'g',fn:()=>sendCmd('lock')},
+        {label:'İptal',style:'cancel',fn:null}
+      ]);
+    }
+  }else if(type==='engine'){
+    const running=c?.engine_running;
+    const title='Motor  ·  '+(running?'Çalışıyor':'Kapalı');
+    if(running){
+      showActionSheet(title,[
+        {label:'⏹ Motoru Durdur',style:'r',fn:()=>sendCmd('stop')},
+        {label:'İptal',style:'cancel',fn:null}
+      ]);
+    }else{
+      showActionSheet(title,[
+        {label:'⏻ Motoru Çalıştır',style:'g',fn:()=>sendCmd('start')},
+        {label:'İptal',style:'cancel',fn:null}
+      ]);
+    }
+  }else if(type==='sunroof'){
+    const st=c?.sunroof??'closed';
+    const stTxt=st==='closed'?'Kapalı':st==='open'?'Açık':'Havalandırma';
+    const title='Sürgülü Tavan  ·  '+stTxt;
+    if(st==='closed'){
+      showActionSheet(title,[
+        {label:'🌬 Havalandırma Konumu',style:'b',fn:()=>sendCmd('sunroof_vent')},
+        {label:'☀️ Tamamen Aç',style:'g',fn:()=>sendCmd('sunroof_open')},
+        {label:'İptal',style:'cancel',fn:null}
+      ]);
+    }else if(st==='open'){
+      showActionSheet(title,[
+        {label:'🌬 Havalandırma Konumu',style:'b',fn:()=>sendCmd('sunroof_vent')},
+        {label:'✕ Kapat',style:'r',fn:()=>sendCmd('sunroof_close')},
+        {label:'İptal',style:'cancel',fn:null}
+      ]);
+    }else{
+      showActionSheet(title,[
+        {label:'☀️ Tamamen Aç',style:'g',fn:()=>sendCmd('sunroof_open')},
+        {label:'✕ Kapat',style:'r',fn:()=>sendCmd('sunroof_close')},
+        {label:'İptal',style:'cancel',fn:null}
+      ]);
+    }
+  }else if(type==='windows'){
+    openWinModal();
+  }
+}
+
+function openWinModal(){
+  const c=currentData;
+  const wins=c?.windows??{fl:null,fr:null,rl:null,rr:null};
+  const labels={fl:'Ön Sol',fr:'Ön Sağ',rl:'Arka Sol',rr:'Arka Sağ'};
+  const valTxt={1:'Açık',2:'Kapalı',3:'Havalandırma',4:'Havalandırma',0:'Bilinmiyor'};
+  const rows=document.getElementById('win-rows');
+  rows.innerHTML='';
+  ['fl','fr','rl','rr'].forEach(k=>{
+    const v=wins[k]??0;
+    const st=valTxt[v]??'—';
+    const isClosed=v===2||v===0||v===null;
+    const div=document.createElement('div');
+    div.className='wm-row';
+    div.innerHTML=`
+      <span class="wm-row-name">${labels[k]}</span>
+      <span class="wm-row-st">${st}</span>
+      <div style="display:flex;gap:6px">
+        <button class="wm-btn wm-g" style="padding:7px 10px;font-size:.75rem" onclick="sendWinCtrl('${k}',100)">Aç</button>
+        <button class="wm-btn wm-b" style="padding:7px 10px;font-size:.75rem" onclick="sendWinCtrl('${k}',10)">🌬</button>
+        ${!isClosed?`<button class="wm-btn wm-r" style="padding:7px 10px;font-size:.75rem" onclick="sendWinCtrl('all',0)">✕</button>`:''}
+      </div>`;
+    rows.appendChild(div);
+  });
+  document.getElementById('win-modal').style.display='block';
+  document.body.style.overflow='hidden';
+}
+function closeWinModal(){
+  document.getElementById('win-modal').style.display='none';
+  document.body.style.overflow='';
+}
+async function sendWinCtrl(window,position){
+  if(!currentVin){toast('Araç verisi yükleniyor…','err');return;}
+  closeWinModal();
+  const posLabel={0:'Kapatılıyor',10:'Havalandırma konumuna alınıyor',100:'Açılıyor'};
+  toast(posLabel[position]+' ('+({all:'Tüm camlar',fl:'Ön sol',fr:'Ön sağ',rl:'Arka sol',rr:'Arka sağ'}[window]??window)+')'+'…');
+  try{
+    const res=await fetch(`/commands/window_control/${currentVin}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({window,position})});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.detail||'Hata');
+    if(position===0){showWindowAnim('close');}else if(position===100){showWindowAnim('open');}
+    addHistory({cmd:'window_control',state:data.state||'FINISHED',ok:true});
+    toast({0:'Camlar kapatıldı',10:'Havalandırma konumuna alındı',100:'Camlar açıldı'}[position]||'Tamam','ok');
+    setTimeout(()=>loadStatus(),2000);
+  }catch(e){
+    addHistory({cmd:'window_control',state:'FAILED',ok:false});
+    toast('Hata: '+e.message,'err');
+  }
+}
+
+const _CMD_SENT_LABELS={
+  unlock:'🔓 Kilit açma komutu gönderildi',
+  lock:'🔒 Kilitleme komutu gönderildi',
+  start:'⚡ Motor çalıştırma komutu gönderildi',
+  stop:'⚡ Motor durdurma komutu gönderildi',
+  flash:'💡 Far komutu gönderildi',
+  horn:'📯 Korna komutu gönderildi',
+  sunroof_open:'🌞 Tavan açma komutu gönderildi',
+  sunroof_close:'🌞 Tavan kapatma komutu gönderildi',
+  sunroof_vent:'🌞 Tavan havalandırma komutu gönderildi',
+};
+// Commands that use async verification — no immediate animation
+const _VERIFIED_CMDS=new Set(['lock','unlock','start','stop']);
+
+async function sendCmd(cmd){
+  if(!currentVin){toast('Araç verisi yükleniyor…','err');return;}
+  if(!checkBeforeCmd(cmd))return;
+  document.querySelectorAll('.qbtn,.qbtn-smart,.qcbtn').forEach(b=>b.disabled=true);
+  // For verified commands, suppress doorAnimCheck during verification window
+  if(_VERIFIED_CMDS.has(cmd)) _lockIgnoreUntil=Date.now()+60000;
+  try{
+    const res=await apiFetch(`${API}/commands/${cmd}/${currentVin}`,{method:'POST'});
+    if(!res)return;
+    const data=await res.json();
+    if(!res.ok){
+      _lockIgnoreUntil=0;
+      if(res.status===429){toast('⏳ Hesap geçici bloklu — '+(data.detail||'Bekle'),'err');return;}
+      throw new Error(data.detail??JSON.stringify(data));
+    }
+    const sentLbl=_CMD_SENT_LABELS[cmd];
+    if(sentLbl){
+      // Verified commands: show "gönderildi" and wait for push notification for result
+      toast(sentLbl,'ok');
+    }else{
+      const lbl=cmdLabel(cmd,data.type);
+      toast(data.state==='FINISHED'?lbl:lbl+' — Başarısız',data.state==='FINISHED'?'ok':'err');
+    }
+    const h={type:cmdLabel(cmd,data.type),state:'SENT',time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})};
+    cmdHistory.unshift(h);if(cmdHistory.length>5)cmdHistory.pop();
+    renderHistory();
+    [1500,3500,6000,10000].forEach(d=>setTimeout(loadStatus,d));
+  }catch(e){_lockIgnoreUntil=0;toast(e.message,'err');}
+  finally{document.querySelectorAll('.qbtn,.qbtn-smart,.qcbtn').forEach(b=>b.disabled=false);}
+}
+
+// Push notification result → animation + UI update
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message',function(e){
+    if(!e.data||e.data.type!=='cmd_result')return;
+    const {cmd,success,title,body}=e.data;
+    _lockIgnoreUntil=0; // allow doorAnimCheck again
+    if(success){
+      if(cmd==='unlock'){
+        showDoorAnim('open');
+        if(currentData)currentData.locked=false;
+        _daPrevLocked=false;_lastKnownLocked=false;
+        const ql=document.getElementById('qst-lock');if(ql)ql.textContent='Kilit Açık';
+        const qi=document.getElementById('qi-lock');if(qi)qi.textContent='🔓';
+      }else if(cmd==='lock'){
+        showDoorAnim('close');
+        if(currentData)currentData.locked=true;
+        _daPrevLocked=true;_lastKnownLocked=true;
+        const ql=document.getElementById('qst-lock');if(ql)ql.textContent='Kilitli';
+        const qi=document.getElementById('qi-lock');if(qi)qi.textContent='🔒';
+      }else if(cmd==='start'){
+        _carBaseState='engine';_setAnimImg('engine');
+        if(currentData)currentData.engine_running=true;
+        _enginePrevState=true;
+      }else if(cmd==='stop'){
+        _carBaseState='idle';clearTimeout(_daHideTimer);_setAnimImg(null);
+        if(currentData)currentData.engine_running=false;
+        _enginePrevState=false;
+      }
+    }else{
+      // Show inline toast for failures (system notification may be suppressed if page is focused)
+      toast((title||'Komut başarısız'),'err');
+    }
+  });
+}
+
+// relogin
+async function doReconnect(){
+  const btn=document.getElementById('relogin-btn');
+  btn.disabled=true;btn.textContent='Bağlanıyor…';
+  try{
+    const r=await apiFetch(API+'/auth/reconnect',{method:'POST'});
+    if(r.ok){toast('HA\'ya yeniden bağlandı','ok');btn.textContent='Bağlandı ✓';}
+    else{const e=await r.json();toast('Hata: '+(e.detail||r.status),'err');btn.disabled=false;btn.textContent='HA\'ya Yeniden Bağlan';}
+  }catch(e){toast('Hata: '+e.message,'err');btn.disabled=false;btn.textContent='HA\'ya Yeniden Bağlan';}
+}
+
+// accounts
+async function loadAccounts(){
+  const el=document.getElementById('accounts-list');if(!el)return;
+  try{
+    const list=await(await apiFetch(API+'/accounts')).json();
+    if(!list.length){
+      el.innerHTML='<div style="font-size:.78rem;color:var(--muted)">Hesap bulunamadı.<br>SSH ile add-account komutunu çalıştırın.</div>';
+      return;
+    }
+    el.innerHTML=list.map(a=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--r2);background:${a.active?'var(--blue-bg)':'var(--bg2)'};border:1px solid ${a.active?'var(--blue)':'var(--border)'};margin-bottom:6px;cursor:pointer" onclick="setActiveAccount('${a.id}')">
+        <div style="width:10px;height:10px;border-radius:50%;background:${a.active?'var(--blue)':'var(--border)'};flex-shrink:0"></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:.8rem;font-weight:${a.active?700:400};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.email}</div>
+          ${a.active?'<div style="font-size:.68rem;color:var(--blue)">Aktif</div>':''}
+        </div>
+      </div>`).join('');
+  }catch(e){el.innerHTML='<div style="font-size:.78rem;color:var(--red)">Yükleme hatası</div>';}
+}
+
+async function setActiveAccount(id){
+  try{
+    const r=await apiFetch(API+'/accounts/active',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({account_id:id})});
+    const d=await r.json();
+    if(r.ok){
+      toast(d.email+' seçildi','ok');
+      loadAccounts();
+      _appsLoaded=false;_appsData=[];
+      if(document.querySelector('.nav-btn.active')?.dataset?.page==='apps')loadApps();
+    }else toast('Hata: '+(d.detail||r.status),'err');
+  }catch(e){toast(e.message,'err');}
+}
+
+// settings
+async function loadSettings(){
+  try{
+    const s=await(await apiFetch(API+'/settings')).json();
+    document.getElementById('settings-info').innerHTML=[
+      ['PIN',s.pin||'—'],['HA URL',s.ha_url||'—'],['VIN',s.ha_vin||'—']
+    ].map(([k,v])=>`<div class="info-row"><span class="info-k">${k}</span><span class="info-v">${v}</span></div>`).join('');
+  }catch(e){}
+}
+
+async function loadSysStatus(){
+  const tokenEl=document.getElementById('sys-token-status');
+  const expEl=document.getElementById('sys-token-exp');
+  const blockEl=document.getElementById('sys-block');
+  if(!tokenEl)return;
+  try{
+    const r=await apiFetch(API+'/api/system/status');
+    if(!r||!r.ok){tokenEl.textContent='Hata';tokenEl.style.color='var(--red)';return;}
+    const d=await r.json();
+    if(!d.client_ok){
+      tokenEl.textContent='Bağlı değil';tokenEl.style.color='var(--red)';
+      expEl.textContent='—';blockEl.textContent='—';return;
+    }
+    tokenEl.textContent='Bağlı ✓';tokenEl.style.color='var(--green)';
+    expEl.textContent=d.data_mode||'—';
+    if(d.last_message_received){
+      const ago=Math.floor((Date.now()/1000)-d.last_message_received);
+      blockEl.textContent=ago<60?ago+' sn önce':Math.floor(ago/60)+' dk önce';
+      blockEl.style.color=ago<300?'var(--green)':'var(--amber)';
+    }else{blockEl.textContent='—';}
+  }catch(e){tokenEl.textContent='Hata';tokenEl.style.color='var(--red)';}
+}
+
+async function saveSettings(){
+  const body={};
+  const n=document.getElementById('s-pin').value.trim();
+  if(n)body.pin=n;
+  if(!Object.keys(body).length){toast('Değişiklik yok','err');return;}
+  try{
+    const res=await apiFetch(API+'/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.detail);
+    toast(data.status,'ok');
+    document.getElementById('s-pin').value='';
+    loadSettings();
+  }catch(e){toast(e.message,'err');}
+}
+
+// ── logout ────────────────────────────────────────────────────────────────────
+async function doLogout(){
+  await apiFetch(API+'/api/logout',{method:'POST'});
+  window.location.href='/login';
+}
+
+// ── automation ────────────────────────────────────────────────────────────────
+let alEnabled=false, alDelay=2, alPrevFlOpen=false, alDoorWasOpen=false, alTimer=null;
+let daEnabled=false, _daPrevLocked=null, _daFastTimer=null, _lastKnownLocked=null, _lockIgnoreUntil=0;
+let asEnabled=false, apEnabled=false;
+let startScheds=[], stopScheds=[];
+let schedFiredKeys=new Set(), schedLastMinute='';
+const DAY_NAMES=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+
+function getTurkeyHHMM(){
+  const p=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
+  return (p.find(x=>x.type==='hour')?.value??'00')+':'+(p.find(x=>x.type==='minute')?.value??'00');
+}
+function getTurkeyDow(){
+  const p=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Istanbul',weekday:'long'}).formatToParts(new Date());
+  const n=p.find(x=>x.type==='weekday')?.value;
+  return {Monday:0,Tuesday:1,Wednesday:2,Thursday:3,Friday:4,Saturday:5,Sunday:6}[n]??0;
+}
+
+function checkBeforeCmd(cmd){
+  const c=currentData;
+  if(!c)return true;
+  if(cmd==='lock'&&c.locked===true){toast('Araç zaten kilitli','err');return false;}
+  if(cmd==='unlock'&&c.locked===false){toast('Araç kapıları zaten açık','err');return false;}
+  if(cmd==='start'&&c.engine_running){toast('Motor zaten çalışıyor','err');return false;}
+  if(cmd==='stop'&&!c.engine_running){toast('Motor zaten kapalı','err');return false;}
+  return true;
+}
+
+function autoLockCheck(c){
+  if(!alEnabled){
+    alPrevFlOpen=false;alDoorWasOpen=false;
+    if(alTimer){clearTimeout(alTimer);alTimer=null;}
+    return;
+  }
+  const flOpen=c.doors?.fl?.open;
+  const condOk=(c.ignition==='lock'||c.ignition==='off')&&c.parking_brake===1;
+
+  // Door just opened while parked → remember it
+  if(!alPrevFlOpen&&flOpen&&condOk) alDoorWasOpen=true;
+
+  // Door just closed after being opened → start lock timer
+  if(alPrevFlOpen&&!flOpen&&alDoorWasOpen&&!alTimer){
+    alDoorWasOpen=false;
+    alTimer=setTimeout(()=>{alTimer=null;sendCmdAuto('lock');},alDelay*1000);
+  }
+
+  // Conditions no longer valid → cancel everything
+  if(!condOk){
+    alDoorWasOpen=false;
+    if(alTimer){clearTimeout(alTimer);alTimer=null;}
+  }
+
+  alPrevFlOpen=!!flOpen;
+}
+
+function checkSchedules(){
+  if(!currentVin)return;
+  const hhmm=getTurkeyHHMM(),dow=getTurkeyDow();
+  if(hhmm!==schedLastMinute){schedFiredKeys.clear();schedLastMinute=hhmm;}
+  if(asEnabled){startScheds.forEach((s,i)=>{const k='s'+i;if(s.time===hhmm&&s.days.includes(dow)&&!schedFiredKeys.has(k)){schedFiredKeys.add(k);sendCmdAuto('start');}});}
+  if(apEnabled){stopScheds.forEach((s,i)=>{const k='p'+i;if(s.time===hhmm&&s.days.includes(dow)&&!schedFiredKeys.has(k)){schedFiredKeys.add(k);sendCmdAuto('stop');}});}
+}
+
+async function sendCmdAuto(cmd){
+  if(!currentVin)return;
+  if(!checkBeforeCmd(cmd))return;
+  try{
+    const res=await apiFetch(`${API}/commands/${cmd}/${currentVin}`,{method:'POST'});
+    if(!res)return;
+    const data=await res.json();
+    if(!res.ok){
+      if(res.status===429){return;}  // blok sırasında otomasyon sessizce atlanır
+      throw new Error(data.detail??JSON.stringify(data));
+    }
+    toast('Otomasyon: '+(CMD_TR[cmd]??cmd)+(data.state==='FINISHED'?' ✓':' — Başarısız'),data.state==='FINISHED'?'ok':'err');
+    setTimeout(loadStatus,1500);
+  }catch(e){toast('Otomasyon hata: '+e.message,'err');}
+}
+
+function toggleDA(){
+  daEnabled=!daEnabled;
+  document.getElementById('da-track').className='tog-track'+(daEnabled?' on':'');
+  document.getElementById('da-lbl').textContent=daEnabled?'Açık':'Kapalı';
+  document.getElementById('da-status').textContent=daEnabled?'Aktif':'Pasif';
+  document.getElementById('da-status').className='auto-status '+(daEnabled?'on':'off');
+  if(!daEnabled){
+    hideDoorAnim();
+    _daPrevLocked=null;
+    clearInterval(_daFastTimer);_daFastTimer=null;
+  } else {
+    // 3 saniyede bir hızlı poll — backend in-memory okur, Mercedes'e istek atmaz
+    if(!_daFastTimer) _daFastTimer=setInterval(loadStatus,3000);
+    // Baseline al (animasyon çalıştırma, sadece mevcut durumu kaydet)
+    if(currentData) _daPrevLocked=currentData.locked??null;
+  }
+  saveAuto();
+}
+
+function doorAnimCheck(c){
+  if(!daEnabled){_daPrevLocked=null;return;}
+  const locked=c.locked;  // true=kilitli, false=açık, null=bilinmiyor
+  if(locked===null||locked===undefined){return;}
+  // Butona az önce basıldı — backend stale olabilir, animasyon tetikleme
+  if(Date.now()<_lockIgnoreUntil){return;}
+  if(_daPrevLocked===null){
+    // İlk ölçüm — baseline al, animasyon çalıştırma
+    _daPrevLocked=locked;
+    return;
+  }
+  if(_daPrevLocked===true&&locked===false) showDoorAnim('open');   // kilitli→açıldı
+  else if(_daPrevLocked===false&&locked===true) showDoorAnim('close'); // açık→kilitlendi
+  _daPrevLocked=locked;
+}
+
+// ── Animasyon Sistemi ────────────────────────────────────────────────────────
+// Kapı: 60ms/kare  |  Farlar/Motor: 41ms/kare (orijinal hız)
+const _DA_OPEN_DUR=5900,_DA_CLOSE_DUR=3000,_DA_FARLAR_DUR=10140;
+const _WIN_OPEN_DUR=3977,_WIN_CLOSE_DUR=4920;
+const _animBlobs={};
+let _daActiveBlobUrl=null,_daHideTimer=null,_tempAnimActive=false;
+let _carBaseState='idle'; // 'idle' | 'engine'
+let _enginePrevState=null;
+
+// Sayfa açılınca tüm animasyonları belleğe yükle — anında oynat, blank yok
+(async function _preloadAllAnims(){
+  for(const[k,f]of[
+    ['open','door_open'],['close','door_close'],['openLast','door_open_last'],
+    ['farlar','farlar'],['engine','calistirma'],
+    ['winOpen','window_open'],['winClose','window_close']
+  ]){try{const r=await fetch('/static/'+f+'.webp?v=4');_animBlobs[k]=await r.blob();}catch(e){}}
+})();
+
+function _setAnimImg(blobKey){
+  const carImg=document.getElementById('car-main-img');
+  if(!carImg)return;
+  if(_daActiveBlobUrl){URL.revokeObjectURL(_daActiveBlobUrl);_daActiveBlobUrl=null;}
+  if(!blobKey){
+    carImg.style.height='';carImg.style.objectFit='';
+    carImg.src='/static/car.webp?v=5';
+    return;
+  }
+  const h=carImg.offsetHeight||190;
+  carImg.style.height=h+'px';carImg.style.objectFit='contain';
+  const blob=_animBlobs[blobKey];
+  if(blob){
+    _daActiveBlobUrl=URL.createObjectURL(blob);
+    carImg.src=_daActiveBlobUrl;
+  }else{
+    const names={open:'door_open',close:'door_close',openLast:'door_open_last',farlar:'farlar',engine:'calistirma',winOpen:'window_open',winClose:'window_close'};
+    if(names[blobKey])carImg.src='/static/'+names[blobKey]+'.webp?t='+Date.now();
+  }
+}
+
+function _restoreBase(){
+  _tempAnimActive=false;
+  if(_carBaseState==='engine')_setAnimImg('engine');
+  else _setAnimImg(null);
+}
+
+// Kapı animasyonları
+function showDoorAnim(type){
+  clearTimeout(_daHideTimer);
+  _tempAnimActive=true;
+  _setAnimImg(type==='close'?'close':'open');
+  if(type==='close'){
+    _daHideTimer=setTimeout(_restoreBase,_DA_CLOSE_DUR);
+  }
+  // 'open': timer yok — loop=1 WebP son karede doğal olarak durur, kilitlenene kadar kalır
+}
+
+function hideDoorAnim(){clearTimeout(_daHideTimer);_restoreBase();}
+
+// Far animasyonu — 1 kez oynat, sonra base state'e dön
+function showFarlarAnim(){
+  clearTimeout(_daHideTimer);
+  _tempAnimActive=true;
+  _setAnimImg('farlar');
+  _daHideTimer=setTimeout(_restoreBase,_DA_FARLAR_DUR);
+}
+
+// Cam animasyonu — açma: son karede durur (loop=1); kapama: 1 kez oynar → base state
+function showWindowAnim(type){
+  clearTimeout(_daHideTimer);
+  _tempAnimActive=true;
+  if(type==='open'){
+    _setAnimImg('winOpen');
+    // loop=1 → son karede doğal durur, timer yok
+  }else{
+    _setAnimImg('winClose');
+    _daHideTimer=setTimeout(_restoreBase,_WIN_CLOSE_DUR);
+  }
+}
+
+// Motor animasyon izleyici — engine_running değişince güncelle
+function engineAnimCheck(c){
+  const running=!!c.engine_running;
+  if(running===_enginePrevState)return;
+  _enginePrevState=running;
+  if(running){
+    _carBaseState='engine';_tempAnimActive=false;
+    clearTimeout(_daHideTimer);_setAnimImg('engine');
+  }else{
+    _carBaseState='idle';
+    // Kapı/farlar geçici animasyonu oynarken sıfırlama — _restoreBase zaten halleder
+    if(!_tempAnimActive){clearTimeout(_daHideTimer);_setAnimImg(null);}
+  }
+}
+
+function toggleAL(){
+  alEnabled=!alEnabled;
+  alDelay=parseInt(document.getElementById('al-delay').value)||2;
+  if(!alEnabled&&alTimer){clearTimeout(alTimer);alTimer=null;}
+  document.getElementById('al-track').className='tog-track'+(alEnabled?' on':'');
+  document.getElementById('al-lbl').textContent=alEnabled?'Açık':'Kapalı';
+  document.getElementById('al-status').textContent=alEnabled?'Aktif':'Pasif';
+  document.getElementById('al-status').className='auto-status '+(alEnabled?'on':'off');
+  saveAuto();
+}
+
+function toggleAS(type){
+  if(type==='start')asEnabled=!asEnabled;else apEnabled=!apEnabled;
+  const en=type==='start'?asEnabled:apEnabled;
+  const px=type==='start'?'as':'ap';
+  document.getElementById(px+'-track').className='tog-track'+(en?' on':'');
+  document.getElementById(px+'-lbl').textContent=en?'Açık':'Kapalı';
+  document.getElementById(px+'-status').textContent=en?'Aktif':'Pasif';
+  document.getElementById(px+'-status').className='auto-status '+(en?'on':'off');
+  saveAuto();
+}
+
+function renderScheds(type){
+  const scheds=type==='start'?startScheds:stopScheds;
+  const el=document.getElementById(type==='start'?'as-scheds':'ap-scheds');
+  el.innerHTML=scheds.map((s,i)=>`<div class="sched-row"><div class="day-row">${DAY_NAMES.map((d,di)=>`<button class="day-btn${s.days.includes(di)?' sel':''}" onclick="toggleDay('${type}',${i},${di})">${d}</button>`).join('')}</div><div class="sched-btm"><input class="sched-time" type="time" value="${s.time}" onchange="schedTimeChange('${type}',${i},this.value)"><button class="sched-del" onclick="removeSched('${type}',${i})">🗑</button></div></div>`).join('');
+}
+function addSched(type){
+  (type==='start'?startScheds:stopScheds).push({days:[0,1,2,3,4],time:'07:00'});
+  renderScheds(type);saveAuto();
+}
+function removeSched(type,idx){
+  if(type==='start')startScheds.splice(idx,1);else stopScheds.splice(idx,1);
+  renderScheds(type);saveAuto();
+}
+function toggleDay(type,idx,day){
+  const scheds=type==='start'?startScheds:stopScheds;
+  const days=scheds[idx].days;
+  const i=days.indexOf(day);
+  if(i>=0)days.splice(i,1);else days.push(day);
+  renderScheds(type);saveAuto();
+}
+function schedTimeChange(type,idx,val){
+  (type==='start'?startScheds:stopScheds)[idx].time=val;
+  saveAuto();
+}
+
+function applyAutoUI(){
+  document.getElementById('al-delay').value=alDelay;
+  // da toggle (animasyon)
+  document.getElementById('da-track').className='tog-track'+(daEnabled?' on':'');
+  document.getElementById('da-lbl').textContent=daEnabled?'Açık':'Kapalı';
+  document.getElementById('da-status').textContent=daEnabled?'Aktif':'Pasif';
+  document.getElementById('da-status').className='auto-status '+(daEnabled?'on':'off');
+  ['al','as','ap'].forEach(px=>{
+    const en=px==='al'?alEnabled:px==='as'?asEnabled:apEnabled;
+    document.getElementById(px+'-track').className='tog-track'+(en?' on':'');
+    document.getElementById(px+'-lbl').textContent=en?'Açık':'Kapalı';
+    document.getElementById(px+'-status').textContent=en?'Aktif':'Pasif';
+    document.getElementById(px+'-status').className='auto-status '+(en?'on':'off');
+  });
+  renderScheds('start');renderScheds('stop');
+}
+
+async function saveAuto(){
+  alDelay=parseInt(document.getElementById('al-delay').value)||2;
+  const data={alEnabled,alDelay,daEnabled,asEnabled,startScheds,apEnabled,stopScheds,customAutomations:_caAutomations};
+  try{
+    await apiFetch(API+'/auto-settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  }catch(e){}
+  localStorage.setItem('mb_auto',JSON.stringify(data));
+}
+
+async function loadAuto(){
+  let d={};
+  try{
+    const res=await apiFetch(API+'/auto-settings');
+    if(res&&res.ok) d=await res.json();
+  }catch(e){
+    try{d=JSON.parse(localStorage.getItem('mb_auto')||'{}');}catch(e2){}
+  }
+  alEnabled=!!d.alEnabled; alDelay=d.alDelay||2;
+  daEnabled=!!d.daEnabled;
+  if(daEnabled&&!_daFastTimer) _daFastTimer=setInterval(loadStatus,3000);
+  asEnabled=!!d.asEnabled; startScheds=d.startScheds||[];
+  apEnabled=!!d.apEnabled; stopScheds=d.stopScheds||[];
+  _caAutomations=d.customAutomations||[];
+  applyAutoUI();
+  renderCaList();
+}
+
+(async()=>{
+  await loadAuto();
+  loadStatus();
+  setInterval(()=>{loadStatus();checkSchedules();},30000);
+})();
+
+// SSE: HA state değiştiğinde anında /status çek
+(function(){
+  let _es=null,_retry=1000;
+  function _connect(){
+    if(_es){try{_es.close();}catch(_){}}
+    _es=new EventSource('/events');
+    _es.onmessage=()=>{loadStatus();};
+    _es.onerror=()=>{_es.close();_es=null;setTimeout(_connect,Math.min(_retry*=2,30000));};
+    _es.onopen=()=>{_retry=1000;};
+  }
+  _connect();
+})();
+
+// ── UYGULAMALAR ──────────────────────────────────────────────────────────────
+const CAT_IC={
+  'Oyunlar':'🎮','Müzik ve Ses':'🎵','Video':'🎬',
+  'Üretkenlik':'💼','Sosyal':'👥','Haberler':'📰',
+  'Seyahat':'✈️','Spor':'⚽'
+};
+let _appsData=[];
+let _appsLoaded=false;
+
+function statusLabel(s){
+  if(s==='INSTALLED')return{text:'Yüklü',cls:'badge-green'};
+  if(s==='INSTALLATION_PENDING')return{text:'Yükleniyor',cls:'badge-amber'};
+  return{text:'Yüklü Değil',cls:''};
+}
+
+function renderApps(){
+  const container=document.getElementById('apps-list');
+  if(!_appsData.length){container.innerHTML='<div style="text-align:center;color:var(--muted);padding:40px 0;font-size:.82rem">Katalog boş</div>';return;}
+  const cats={};
+  _appsData.forEach(a=>{
+    const c=a.category||'Diğer';
+    if(!cats[c])cats[c]=[];
+    cats[c].push(a);
+  });
+  const vin=currentVin||'';
+  container.innerHTML=Object.entries(cats).map(([cat,apps])=>`
+    <div class="app-cat-hdr">${CAT_IC[cat]||'📱'} ${cat}</div>
+    ${apps.map(app=>{
+      const sl=statusLabel(app.status);
+      const installed=app.status==='INSTALLED';
+      const pending=app.status==='INSTALLATION_PENDING';
+      let btn='';
+      if(pending||installed){
+        btn=`<button class="app-btn remove" onclick="appAction('remove','${app.uid}','${vin}',this)">Kaldır</button>`;
+      }else{
+        btn=`<button class="app-btn install" onclick="appAction('install','${app.uid}','${vin}',this)">Yükle</button>`;
+      }
+      return `<div class="app-row" id="app-${app.uid}">
+        <div class="app-ic">${CAT_IC[cat]||'📱'}</div>
+        <div class="app-info">
+          <div class="app-name">${app.title}</div>
+          <div class="app-meta">${app.size} MB &nbsp;·&nbsp; <span class="badge ${sl.cls}" style="font-size:.6rem;padding:2px 7px">${sl.text}</span></div>
+        </div>
+        ${btn}
+      </div>`;
+    }).join('')}
+  `).join('');
+}
+
+async function loadApps(){
+  if(_appsLoaded)return;
+  try{
+    const r=await apiFetch(API+'/apps/catalog');
+    if(r&&r.ok){_appsData=await r.json();_appsLoaded=true;renderApps();}
+    else if(r)toast('Katalog yüklenemedi','err');
+  }catch(e){toast('Katalog yüklenemedi','err');}
+}
+
+async function refreshApps(){
+  const btn=document.getElementById('apps-refresh-btn');
+  const spin=document.getElementById('apps-spin');
+  btn.disabled=true;
+  spin.classList.add('spinning');
+  try{
+    // BFF'den gerçek kurulu uygulamaları çek ve catalog'u güncelle
+    const vin=currentVin||'';
+    const r=await apiFetch(API+'/apps/'+vin+'/sync');
+    if(r&&r.ok){
+      _appsData=await r.json();
+      _appsLoaded=true;
+      renderApps();
+      toast(_appsData.length+' uygulama','ok');
+    }else if(r){
+      const d=await r.json().catch(()=>({}));
+      toast('Yenileme başarısız: '+(d.detail||r.status),'err');
+    }
+  }catch(e){toast('Yenileme başarısız: '+e.message,'err');}
+  finally{btn.disabled=false;spin.classList.remove('spinning');}
+}
+
+// ═══════════════════════ ÖZEL OTOMASYONLAR ═══════════════════════
+let _caAutomations=[];
+let _caDraft=null;
+const _CA_COND_LABELS={
+  ignition:'İgnisyon Durumu',parking_brake:'El Freni',engine:'Motor Durumu',
+  locked:'Araç Kilidi',
+  door_fl:'Şoför Kapısı (Ön Sol)',door_fr:'Yolcu Kapısı (Ön Sağ)',
+  door_rl:'Arka Sol Kapı',door_rr:'Arka Sağ Kapı',
+  window_fl:'Şoför Camı (Ön Sol)',window_fr:'Yolcu Camı (Ön Sağ)',
+  window_rl:'Arka Sol Cam',window_rr:'Arka Sağ Cam',
+  sunroof:'Tavan Camı',decklid:'Bagaj Kapağı',
+  fuel_percent:'Yakıt Seviyesi (%)',range_km:'Menzil (km)',
+  fuel_increased:'Yakıt Dolumu (% Artış)',
+  days:'Günler',time_range:'Saat Aralığı'
+};
+const _CA_ACT_LABELS={
+  lock:'Araçı Kilitle',unlock:'Araçı Aç',
+  engine_start:'Motoru Çalıştır',engine_stop:'Motoru Durdur',
+  flash_lights:'Farları Yak',horn:'Korna Çal',
+  sunroof_open:'Tavan Camını Aç',sunroof_close:'Tavan Camını Kapat',sunroof_vent:'Tavan Camı Havalandır',
+  window_open:'Pencereleri Aç',window_close:'Pencereleri Kapat',window_vent:'Pencereleri Havalandır',
+  notify:'Bildirim Gönder'
+};
+const _DAYS_TR=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+
+function renderCaList(){
+  const el=document.getElementById('ca-list');
+  if(!el)return;
+  if(!_caAutomations.length){
+    el.innerHTML='<div style="font-size:.78rem;color:var(--muted);text-align:center;padding:6px 0 2px">Henüz özel otomasyon eklenmedi.</div>';
+    return;
+  }
+  el.innerHTML=_caAutomations.map(a=>{
+    const condSum=(a.conditions||[]).slice(0,4).map(_caCndSum).join(' › ');
+    const actSum=(a.actions||[]).map(x=>_CA_ACT_LABELS[x.type]||x.type).join(', ');
+    return `<div class="auto-card" style="opacity:${a.enabled?1:.5}">
+      <div class="auto-hdr">
+        <div style="flex:1;min-width:0">
+          <div class="auto-title">⚙️ ${_escH(a.name)}</div>
+          <div class="auto-desc">${_escH(condSum||'Koşul yok')}</div>
+          <div style="font-size:.7rem;color:var(--blue);margin-top:2px">${_escH(actSum||'Eylem yok')}</div>
+        </div>
+        <span class="auto-status ${a.enabled?'on':'off'}" style="cursor:pointer" onclick="toggleCaAuto('${a.id}')">${a.enabled?'Aktif':'Pasif'}</span>
+      </div>
+      <div class="ca-card-actions">
+        <button class="ca-edit-btn" onclick="openCaBuilder('${a.id}')">Düzenle</button>
+        <button class="ca-delete-btn" onclick="deleteCaAuto('${a.id}')">Sil</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function _caCndSum(c){
+  const t=c.type;
+  if(t==='ignition')return{lock:'Kontak=Kilitli',off:'Kontak=Kapalı',accessory:'Kontak=Acc',on:'Kontak=Açık',start:'Kontak=Çalışıyor'}[c.value]||'İgnisyon';
+  if(t==='parking_brake')return c.value?'El Freni Çekili':'El Freni Serbest';
+  if(t==='engine')return c.value?'Motor Çalışıyor':'Motor Kapalı';
+  if(t==='locked')return c.value?'Araç Kilitli':'Araç Açık';
+  if(t.startsWith('door_')){const dn={door_fl:'ÖS',door_fr:'ÖSğ',door_rl:'AS',door_rr:'ASğ'}[t];const ev={opened:'Açıldı',closed:'Kapandı',is_open:'Açık',is_closed:'Kapalı'}[c.event||''];return`${dn} Kapı ${ev||''}`;}
+  if(t.startsWith('window_')){const wn={window_fl:'ÖS Cam',window_fr:'ÖSğ Cam',window_rl:'AS Cam',window_rr:'ASğ Cam'}[t];const ev={is_open:'Açık',is_closed:'Kapalı'}[c.event||''];return`${wn} ${ev||''}`;}
+  if(t==='sunroof')return'Tavan Camı='+({closed:'Kapalı',open:'Açık',tilted:'Çatlatılmış',intermediate:'Ara'}[c.value]||c.value||'');
+  if(t==='decklid')return'Bagaj '+(c.event==='is_open'?'Açık':'Kapalı');
+  if(t==='fuel_percent')return`Yakıt ${c.op==='above'?'≥':'≤'} ${c.value||0}%`;
+  if(t==='range_km')return`Menzil ${c.op==='above'?'≥':'≤'} ${c.value||0} km`;
+  if(t==='fuel_increased')return`Yakıt Artışı ≥ ${c.value||20}%`;
+  if(t==='days')return'Gün:'+(c.value||[]).map(d=>_DAYS_TR[d]).join(',');
+  if(t==='time_range')return`${c.from||'00:00'}-${c.to||'23:59'}`;
+  return t;
+}
+
+function _escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function openCaBuilder(id){
+  if(id){
+    const a=_caAutomations.find(x=>x.id===id);
+    if(!a)return;
+    _caDraft=JSON.parse(JSON.stringify(a));
+    document.getElementById('ca-modal-title').textContent='Otomasyon Düzenle';
+  }else{
+    _caDraft={id:null,name:'',enabled:true,conditions:[],delay:0,actions:[]};
+    document.getElementById('ca-modal-title').textContent='Yeni Otomasyon';
+  }
+  document.getElementById('ca-name').value=_caDraft.name;
+  document.getElementById('ca-delay').value=_caDraft.delay||0;
+  _renderCaConds();
+  _renderCaActs();
+  document.getElementById('ca-modal').classList.add('open');
+}
+
+function closeCaBuilder(){document.getElementById('ca-modal').classList.remove('open');}
+
+function _renderCaConds(){
+  document.getElementById('ca-conds').innerHTML=
+    (_caDraft.conditions||[]).map((c,i)=>_caCndRow(c,i)).join('');
+}
+
+function _renderCaActs(){
+  document.getElementById('ca-acts').innerHTML=
+    (_caDraft.actions||[]).map((a,i)=>_caActRow(a,i)).join('');
+}
+
+function _caCndRow(c,i){
+  const typeOpts=Object.entries(_CA_COND_LABELS).map(([v,l])=>
+    `<option value="${v}"${c.type===v?' selected':''}>${l}</option>`).join('');
+  const valHtml=_caCndValHtml(c,i);
+  return`<div class="ca-cond-row">
+    <select class="ca-select" style="flex:0 0 auto;width:auto;max-width:155px" onchange="onCaCndType(${i},this.value)">
+      <option value="">Seçin…</option>${typeOpts}
+    </select>
+    <div class="ca-val-wrap">${valHtml}</div>
+    <button class="ca-del" onclick="delCaCond(${i})">✕</button>
+  </div>`;
+}
+
+function _caCndValHtml(c,i){
+  const t=c.type;
+  if(!t)return'';
+  if(t==='ignition'){
+    const opts=[['lock','Kilitli'],['off','Kapalı'],['accessory','Accessory'],['on','Açık'],['start','Çalışıyor']];
+    return`<select class="ca-select" onchange="setCaCndVal(${i},'value',this.value)">${opts.map(([v,l])=>`<option value="${v}"${c.value===v?' selected':''}>${l}</option>`).join('')}</select>`;
+  }
+  if(t==='parking_brake'){
+    return`<select class="ca-select" onchange="setCaCndBool(${i},'value',this.value)">
+      <option value="true"${c.value===true?' selected':''}>Çekili</option>
+      <option value="false"${c.value===false?' selected':''}>Serbest</option></select>`;
+  }
+  if(t==='engine'){
+    return`<select class="ca-select" onchange="setCaCndBool(${i},'value',this.value)">
+      <option value="true"${c.value===true?' selected':''}>Çalışıyor</option>
+      <option value="false"${c.value===false?' selected':''}>Kapalı</option></select>`;
+  }
+  if(t==='locked'){
+    return`<select class="ca-select" onchange="setCaCndBool(${i},'value',this.value)">
+      <option value="true"${c.value===true?' selected':''}>Kilitli</option>
+      <option value="false"${c.value===false?' selected':''}>Açık</option></select>`;
+  }
+  if(t.startsWith('door_')){
+    const opts=[['opened','Açıldı (kenar)'],['closed','Kapandı (kenar)'],['is_open','Açık (durum)'],['is_closed','Kapalı (durum)']];
+    return`<select class="ca-select" onchange="setCaCndVal(${i},'event',this.value)">${opts.map(([v,l])=>`<option value="${v}"${c.event===v?' selected':''}>${l}</option>`).join('')}</select>`;
+  }
+  if(t.startsWith('window_')){
+    const opts=[['is_open','Açık'],['is_closed','Kapalı']];
+    return`<select class="ca-select" onchange="setCaCndVal(${i},'event',this.value)">${opts.map(([v,l])=>`<option value="${v}"${c.event===v?' selected':''}>${l}</option>`).join('')}</select>`;
+  }
+  if(t==='sunroof'){
+    const opts=[['closed','Kapalı'],['open','Açık'],['tilted','Çatlatılmış'],['intermediate','Ara Pozisyon']];
+    return`<select class="ca-select" onchange="setCaCndVal(${i},'value',this.value)">${opts.map(([v,l])=>`<option value="${v}"${c.value===v?' selected':''}>${l}</option>`).join('')}</select>`;
+  }
+  if(t==='decklid'){
+    const opts=[['is_open','Açık'],['is_closed','Kapalı']];
+    return`<select class="ca-select" onchange="setCaCndVal(${i},'event',this.value)">${opts.map(([v,l])=>`<option value="${v}"${c.event===v?' selected':''}>${l}</option>`).join('')}</select>`;
+  }
+  if(t==='fuel_percent'||t==='range_km'){
+    const unit=t==='fuel_percent'?'%':'km';
+    return`<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+      <select class="ca-select" style="flex:0 0 auto;width:auto" onchange="setCaCndVal(${i},'op',this.value)">
+        <option value="below"${(c.op||'below')==='below'?' selected':''}>Altında</option>
+        <option value="above"${c.op==='above'?' selected':''}>Üstünde</option>
+      </select>
+      <input type="number" class="ca-delay-inp" style="width:70px" min="0" max="${t==='fuel_percent'?100:9999}" value="${c.value||0}"
+        onchange="setCaCndNum(${i},'value',this.value)">
+      <span style="font-size:.8rem;color:var(--muted)">${unit}</span>
+    </div>`;
+  }
+  if(t==='fuel_increased'){
+    return`<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:.8rem;color:var(--muted)">Artış ≥</span>
+      <input type="number" class="ca-delay-inp" style="width:70px" min="1" max="100" value="${c.value||20}"
+        onchange="setCaCndNum(${i},'value',this.value)">
+      <span style="font-size:.8rem;color:var(--muted)">%</span>
+    </div>`;
+  }
+  if(t==='days'){
+    const sel=c.value||[];
+    return`<div class="ca-days">${_DAYS_TR.map((d,di)=>`<button type="button" class="ca-day${sel.includes(di)?' on':''}" onclick="toggleCaDay(${i},${di},this)">${d}</button>`).join('')}</div>`;
+  }
+  if(t==='time_range'){
+    return`<div class="ca-time-row">
+      <input class="ca-time-inp" type="time" value="${c.from||'00:00'}" onchange="setCaCndVal(${i},'from',this.value)">
+      <span style="color:var(--muted);font-size:.78rem">—</span>
+      <input class="ca-time-inp" type="time" value="${c.to||'23:59'}" onchange="setCaCndVal(${i},'to',this.value)">
+    </div>`;
+  }
+  return'';
+}
+
+function _caActRow(a,i){
+  const opts=Object.entries(_CA_ACT_LABELS).map(([v,l])=>
+    `<option value="${v}"${a.type===v?' selected':''}>${l}</option>`).join('');
+  const notifyExtra=a.type==='notify'?`
+    <div style="margin-top:6px;display:flex;flex-direction:column;gap:6px">
+      <input class="ca-name-inp" placeholder="Başlık (boş = Mercedes Dashboard)" value="${_escH(a.title||'')}" oninput="setCaActField(${i},'title',this.value)" style="font-size:.8rem;padding:7px 10px">
+      <input class="ca-name-inp" placeholder="Mesaj (boş = Otomasyon çalıştı)" value="${_escH(a.body||'')}" oninput="setCaActField(${i},'body',this.value)" style="font-size:.8rem;padding:7px 10px">
+    </div>`:'';
+  return`<div class="ca-act-row">
+    <div style="display:flex;gap:6px;align-items:center">
+      <select class="ca-select" style="flex:1" onchange="setCaActType(${i},this.value)">
+        <option value="">Seçin…</option>${opts}
+      </select>
+      <button class="ca-del" onclick="delCaAct(${i})">✕</button>
+    </div>
+    ${notifyExtra}
+  </div>`;
+}
+function setCaActField(i,key,val){if(_caDraft&&_caDraft.actions[i])_caDraft.actions[i][key]=val;}
+
+function onCaCndType(i,type){
+  const defs={
+    ignition:{type,value:'off'},parking_brake:{type,value:true},
+    engine:{type,value:false},locked:{type,value:true},
+    door_fl:{type,event:'opened'},door_fr:{type,event:'opened'},
+    door_rl:{type,event:'opened'},door_rr:{type,event:'opened'},
+    window_fl:{type,event:'is_closed'},window_fr:{type,event:'is_closed'},
+    window_rl:{type,event:'is_closed'},window_rr:{type,event:'is_closed'},
+    sunroof:{type,value:'closed'},decklid:{type,event:'is_open'},
+    fuel_percent:{type,op:'below',value:20},range_km:{type,op:'below',value:50},
+    fuel_increased:{type,value:20},
+    days:{type,value:[]},time_range:{type,from:'06:00',to:'22:00'}
+  };
+  _caDraft.conditions[i]=defs[type]||{type};
+  _renderCaConds();
+}
+
+function setCaCndVal(i,key,val){_caDraft.conditions[i][key]=val;}
+function setCaCndBool(i,key,val){_caDraft.conditions[i][key]=(val==='true');}
+function setCaCndNum(i,key,val){_caDraft.conditions[i][key]=parseFloat(val)||0;}
+function toggleCaDay(i,di,btn){
+  const sel=(_caDraft.conditions[i].value=_caDraft.conditions[i].value||[]);
+  const idx=sel.indexOf(di);
+  if(idx>=0)sel.splice(idx,1);else sel.push(di);
+  btn.classList.toggle('on',sel.includes(di));
+}
+function setCaActType(i,type){
+  _caDraft.actions[i]=type==='notify'?{type,title:'',body:''}:{type};
+  _renderCaActs();
+}
+function addCaCond(){_caDraft.conditions.push({type:'',value:null});_renderCaConds();}
+function delCaCond(i){_caDraft.conditions.splice(i,1);_renderCaConds();}
+function addCaAct(){_caDraft.actions.push({type:'lock'});_renderCaActs();}
+function delCaAct(i){_caDraft.actions.splice(i,1);_renderCaActs();}
+
+async function saveCaAuto(){
+  const name=document.getElementById('ca-name').value.trim();
+  if(!name){toast('Otomasyon adı girin','err');return;}
+  _caDraft.name=name;
+  _caDraft.delay=Math.max(0,parseInt(document.getElementById('ca-delay').value)||0);
+  _caDraft.conditions=(_caDraft.conditions||[]).filter(c=>c.type);
+  _caDraft.actions=(_caDraft.actions||[]).filter(a=>a.type);
+  if(!_caDraft.actions.length){toast('En az bir eylem ekleyin','err');return;}
+  if(!_caDraft.id){
+    _caDraft.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    _caDraft.enabled=true;
+    _caAutomations.push({..._caDraft});
+  }else{
+    const idx=_caAutomations.findIndex(a=>a.id===_caDraft.id);
+    if(idx>=0)_caAutomations[idx]={..._caDraft};
+  }
+  await saveAuto();
+  renderCaList();
+  closeCaBuilder();
+}
+
+async function deleteCaAuto(id){
+  _caAutomations=_caAutomations.filter(a=>a.id!==id);
+  await saveAuto();
+  renderCaList();
+}
+
+async function toggleCaAuto(id){
+  const a=_caAutomations.find(x=>x.id===id);
+  if(!a)return;
+  a.enabled=!a.enabled;
+  await saveAuto();
+  renderCaList();
+}
+
+// ── PUSH BİLDİRİMLERİ ────────────────────────────────────────────────────────
+let _swReg=null, _pushSub=null;
+
+function _urlB64ToUint8(b64){
+  const pad='='.repeat((4-b64.length%4)%4);
+  const b=(b64+pad).replace(/-/g,'+').replace(/_/g,'/');
+  const raw=atob(b);
+  const out=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+
+function _updatePushUI(){
+  const st=document.getElementById('push-status');
+  const btn=document.getElementById('push-btn');
+  const testBtn=document.getElementById('push-test-btn');
+  const info=document.getElementById('push-server-info');
+  if(!st||!btn)return;
+  const isIOS=/iP(ad|od|hone)/i.test(navigator.userAgent);
+  const isStandalone=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+  if(isIOS&&!isStandalone){
+    st.innerHTML='📱 iOS\'ta bildirimler yalnızca <b>Ana Ekrandan</b> açılan PWA\'da çalışır.<br>Safari\'den paylaş → <b>Ana Ekrana Ekle</b> yapın, sonra uygulamayı oradan açın.';
+    btn.style.display='none';
+    if(testBtn)testBtn.style.display='none';
+    if(info)info.style.display='none';
+    return;
+  }
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){
+    st.textContent='Bu tarayıcı push bildirimlerini desteklemiyor.';
+    btn.style.display='none';
+    if(testBtn)testBtn.style.display='none';
+    if(info)info.style.display='none';
+    return;
+  }
+  if(Notification.permission==='denied'){
+    st.textContent='Bildirim izni reddedildi. Tarayıcı/sistem ayarlarından etkinleştirin.';
+    btn.style.display='none';
+    if(testBtn)testBtn.style.display='none';
+    if(info)info.style.display='none';
+    return;
+  }
+  btn.style.display='';
+  if(_pushSub){
+    st.textContent='Bildirimler etkin ✓';
+    btn.textContent='Bildirimleri Devre Dışı Bırak';
+    btn.style.background='var(--red)';
+    if(testBtn)testBtn.style.display='';
+    if(info){
+      apiFetch(API+'/api/push/status').then(r=>r&&r.ok?r.json():null).then(d=>{
+        if(d){info.textContent='Sunucu: '+d.subscribers+' abonelik';info.style.display='';}
+      }).catch(()=>{});
+    }
+  }else{
+    st.textContent='Push bildirimleri kapalı.';
+    btn.textContent='Bildirimleri Etkinleştir';
+    btn.style.background='var(--blue)';
+    if(testBtn)testBtn.style.display='none';
+    if(info)info.style.display='none';
+  }
+}
+
+async function sendTestPush(){
+  const btn=document.getElementById('push-test-btn');
+  if(btn)btn.disabled=true;
+  try{
+    const r=await apiFetch(API+'/api/push/test',{method:'POST'});
+    if(r&&r.ok){
+      const d=await r.json();
+      toast('Test bildirimi gönderildi ('+d.subscribers+' abonelik)','ok');
+    }else{
+      const d=r?await r.json().catch(()=>({detail:'Hata'})):{detail:'Bağlantı hatası'};
+      toast(d.detail||'Gönderilemedi','err');
+    }
+  }catch(e){toast('Hata: '+e.message,'err');}
+  finally{if(btn)btn.disabled=false;}
+}
+
+async function _initSW(){
+  if(!('serviceWorker' in navigator))return;
+  try{
+    _swReg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+    _pushSub=await _swReg.pushManager.getSubscription();
+    _updatePushUI();
+  }catch(e){console.warn('SW kayıt hatası:',e);}
+}
+
+async function togglePush(){
+  const btn=document.getElementById('push-btn');
+  btn.disabled=true;
+  try{
+    if(_pushSub){
+      await _pushSub.unsubscribe();
+      await apiFetch(API+'/api/push/subscribe',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify(_pushSub)});
+      _pushSub=null;
+      toast('Bildirimler devre dışı','ok');
+    }else{
+      if(!_swReg)_swReg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+      const r=await apiFetch(API+'/api/push/vapid-public-key');
+      if(!r||!r.ok){toast('Anahtar alınamadı','err');return;}
+      const {public_key}=await r.json();
+      _pushSub=await _swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:_urlB64ToUint8(public_key)});
+      await apiFetch(API+'/api/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(_pushSub)});
+      toast('Bildirimler etkinleştirildi','ok');
+    }
+  }catch(e){toast('Hata: '+e.message,'err');}
+  finally{btn.disabled=false;}
+  _updatePushUI();
+}
+
+_initSW();
+
+async function appAction(action,uid,vin,btnEl){
+  btnEl.disabled=true;
+  const isInstall=(action==='install');
+  try{
+    const method=isInstall?'POST':'DELETE';
+    const r=await apiFetch(`${API}/apps/${vin}/${uid}`,{method});
+    if(r&&(r.ok||r.status===204)){
+      const app=_appsData.find(a=>a.uid===uid);
+      if(app)app.status=isInstall?'INSTALLATION_PENDING':'UNINSTALLED';
+      renderApps();
+      toast(isInstall?'Kurulum başlatıldı':'Kaldırıldı','ok');
+    }else{
+      const d=await r.json().catch(()=>({}));
+      toast(d.detail||'Hata','err');
+      btnEl.disabled=false;
+    }
+  }catch(e){toast(e.message,'err');btnEl.disabled=false;}
+}
+
+</script>
+
+<!-- ══ ÖZEL OTOMASYON MODAL ══ -->
+<div class="ca-modal" id="ca-modal">
+  <div class="ca-sheet">
+    <div class="ca-modal-title" id="ca-modal-title">Yeni Otomasyon</div>
+    <input class="ca-name-inp" id="ca-name" type="text" placeholder="Otomasyon adı…" autocomplete="off">
+    <div class="ca-lbl">KOŞULLAR</div>
+    <div id="ca-conds"></div>
+    <button class="ca-add-row-btn" onclick="addCaCond()">＋ Koşul Ekle</button>
+    <div class="ca-lbl">SÜRE / GECİKME (sn) <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">— koşullar bu süre boyunca geçerliyse eylem çalışır</span></div>
+    <div class="ca-delay-row">
+      <input class="ca-delay-inp" id="ca-delay" type="number" min="0" max="3600" value="0">
+      <span style="font-size:.82rem;color:var(--muted)">saniye</span>
+    </div>
+    <div class="ca-lbl">EYLEMLER</div>
+    <div id="ca-acts"></div>
+    <button class="ca-add-row-btn" onclick="addCaAct()">＋ Eylem Ekle</button>
+    <button class="ca-save-btn" onclick="saveCaAuto()">Kaydet</button>
+    <button class="ca-cancel-btn" onclick="closeCaBuilder()">İptal</button>
+  </div>
+</div>
+
+<!-- ── Window Control Modal ──────────────────────────────────────────────── -->
+<div id="win-modal" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.6)" onclick="if(event.target===this)closeWinModal()">
+  <div style="position:absolute;bottom:0;left:0;right:0;background:var(--bg2);border-radius:16px 16px 0 0;padding:16px 16px 32px;max-height:85vh;overflow-y:auto">
+    <div style="text-align:center;font-weight:700;font-size:1rem;margin-bottom:14px;color:var(--text)">🪟 Camlar</div>
+
+    <!-- Tüm Camlar -->
+    <div style="font-size:.7rem;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-bottom:6px">TÜM CAMLAR</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px">
+      <button class="wm-btn wm-g" onclick="sendWinCtrl('all',100)">☀️ Aç</button>
+      <button class="wm-btn wm-b" onclick="sendWinCtrl('all',10)">🌬 Havalandır</button>
+      <button class="wm-btn wm-r" onclick="sendWinCtrl('all',0)">✕ Kapat</button>
+    </div>
+
+    <!-- Bireysel camlar -->
+    <div style="font-size:.7rem;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-bottom:6px">BİREYSEL CAM</div>
+    <div id="win-rows"></div>
+
+    <button onclick="closeWinModal()" style="width:100%;margin-top:14px;padding:12px;border-radius:var(--r2);background:var(--bg3);border:none;color:var(--text);font-size:.9rem;font-weight:600;cursor:pointer">İptal</button>
+  </div>
+</div>
+
+</body>
+</html>
+

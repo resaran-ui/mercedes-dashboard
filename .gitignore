@@ -1,0 +1,12 @@
+tokens/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.env
+.env.local
+*.bak
+dist/
+build/
+CLAUDE_TEST_PLAN.md

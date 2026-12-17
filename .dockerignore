@@ -1,0 +1,10 @@
+tokens/
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.egg-info/
+.git/
+explore_api.py
+deploy_qnap.py
+update_watchdog.py

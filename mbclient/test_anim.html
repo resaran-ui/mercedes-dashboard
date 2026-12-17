@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Animasyon Test</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#060b14;display:flex;flex-direction:column;align-items:center;padding:24px 16px;font-family:-apple-system,sans-serif;color:#e2e8f0;min-height:100vh}
+.card{background:linear-gradient(155deg,#0f295c 0%,#081938 45%,#050b18 100%);border:1px solid #1e3a70;border-radius:20px;padding:16px;width:100%;max-width:390px;box-shadow:0 8px 32px rgba(0,0,0,0.6)}
+.hero{position:relative;text-align:center;padding:8px 0}
+.glow{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:70%;height:14px;background:radial-gradient(ellipse,rgba(59,130,246,0.5) 0%,transparent 70%);filter:blur(6px)}
+#car-main-img{width:100%;max-width:340px;position:relative;filter:drop-shadow(0 8px 24px rgba(59,130,246,0.35)) drop-shadow(0 2px 8px rgba(0,0,0,0.8))}
+.section-title{margin-top:20px;margin-bottom:8px;font-size:12px;font-weight:700;color:#64748b;letter-spacing:.08em;text-transform:uppercase;width:100%;max-width:390px}
+.btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:390px}
+.row{display:flex;gap:10px}
+.row button{flex:1}
+button{padding:14px;border-radius:14px;border:none;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s}
+button:active{opacity:.75}
+.btn-open{background:#22c55e;color:#fff}
+.btn-close{background:#ef4444;color:#fff}
+.btn-farlar{background:#f59e0b;color:#1a1a1a}
+.btn-engine-on{background:#3b82f6;color:#fff}
+.btn-engine-off{background:#6b21a8;color:#fff}
+.btn-reset{background:#334155;color:#cbd5e1}
+#status{margin-top:16px;font-size:13px;color:#64748b;text-align:center}
+#timer{margin-top:4px;font-size:12px;color:#3b82f6;text-align:center;min-height:18px}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="hero">
+    <div class="glow"></div>
+    <img id="car-main-img" src="/static/car.webp?v=5" alt="Mercedes">
+  </div>
+</div>
+
+<div class="section-title">Kapı Animasyonları</div>
+<div class="btns">
+  <div class="row">
+    <button class="btn-open" onclick="showDoorAnim('open')">🔓 Kilidi Aç</button>
+    <button class="btn-close" onclick="showDoorAnim('close')">🔒 Kilitle</button>
+  </div>
+</div>
+
+<div class="section-title">Farlar</div>
+<div class="btns">
+  <button class="btn-farlar" onclick="showFarlarAnim()">💡 Far Yak</button>
+</div>
+
+<div class="section-title">Motor</div>
+<div class="btns">
+  <div class="row">
+    <button class="btn-engine-on" onclick="startEngine()">⏻ Motoru Çalıştır</button>
+    <button class="btn-engine-off" onclick="stopEngine()">⏹ Motoru Durdur</button>
+  </div>
+</div>
+
+<div class="section-title">Camlar</div>
+<div class="btns">
+  <div class="row">
+    <button class="btn-open" onclick="showWindowAnim('open')">🪟 Camı Aç</button>
+    <button class="btn-close" onclick="showWindowAnim('close')">🔲 Camı Kapat</button>
+  </div>
+</div>
+
+<div class="section-title">Sıfırla</div>
+<div class="btns">
+  <button class="btn-reset" onclick="resetAll()">↩ Orijinal Resme Dön</button>
+</div>
+
+<p id="status">Animasyonlar yükleniyor…</p>
+<p id="timer"></p>
+
+<script>
+const _DA_OPEN_DUR=5900,_DA_CLOSE_DUR=3000,_DA_FARLAR_DUR=10140;
+const _WIN_OPEN_DUR=3977,_WIN_CLOSE_DUR=4920;
+const _animBlobs={};
+let _daActiveBlobUrl=null,_daHideTimer=null,_timerInterval=null;
+let _carBaseState='idle';
+
+(async function preload(){
+  const files=[
+    ['open','door_open'],['close','door_close'],['openLast','door_open_last'],
+    ['farlar','farlar'],['engine','calistirma'],
+    ['winOpen','window_open'],['winClose','window_close']
+  ];
+  let loaded=0;
+  for(const[k,f] of files){
+    try{
+      const r=await fetch('/static/'+f+'.webp');
+      _animBlobs[k]=await r.blob();
+      loaded++;
+      document.getElementById('status').textContent=loaded+'/'+files.length+' yüklendi…';
+    }catch(e){document.getElementById('status').textContent=f+' HATA: '+e;}
+  }
+  document.getElementById('status').textContent='✅ Hazır — butonlarla test edebilirsin';
+})();
+
+function setStatus(txt){document.getElementById('status').textContent=txt;}
+function startTimer(ms,label){
+  clearInterval(_timerInterval);
+  const end=Date.now()+ms;
+  _timerInterval=setInterval(()=>{
+    const left=Math.max(0,end-Date.now());
+    document.getElementById('timer').textContent=label+': '+((left/1000).toFixed(1))+'s kaldı';
+    if(left===0){clearInterval(_timerInterval);document.getElementById('timer').textContent='';}
+  },100);
+}
+
+function _setAnimImg(blobKey){
+  const carImg=document.getElementById('car-main-img');
+  if(!carImg)return;
+  if(_daActiveBlobUrl){URL.revokeObjectURL(_daActiveBlobUrl);_daActiveBlobUrl=null;}
+  if(!blobKey){
+    carImg.style.height='';carImg.style.objectFit='';
+    carImg.src='/static/car.webp?v=5';
+    return;
+  }
+  const h=carImg.offsetHeight||190;
+  carImg.style.height=h+'px';carImg.style.objectFit='contain';
+  const blob=_animBlobs[blobKey];
+  if(blob){
+    _daActiveBlobUrl=URL.createObjectURL(blob);
+    carImg.src=_daActiveBlobUrl;
+  }
+}
+
+function _restoreBase(){
+  if(_carBaseState==='engine'){_setAnimImg('engine');setStatus('🔵 Motor çalışıyor — döngü');}
+  else{_setAnimImg(null);setStatus('↩ Orijinal resim');}
+}
+
+function showDoorAnim(type){
+  clearTimeout(_daHideTimer);clearInterval(_timerInterval);
+  document.getElementById('timer').textContent='';
+  _setAnimImg(type==='close'?'close':'open');
+  setStatus((type==='open'?'▶ Kapı açılıyor':'▶ Kapı kapanıyor')+'…');
+  if(type==='close'){
+    startTimer(_DA_CLOSE_DUR,'Kapanma');
+    _daHideTimer=setTimeout(_restoreBase,_DA_CLOSE_DUR);
+  }else{
+    startTimer(_DA_OPEN_DUR,'Son kare');
+    _daHideTimer=setTimeout(()=>{
+      clearInterval(_timerInterval);document.getElementById('timer').textContent='';
+      _setAnimImg('openLast');
+      setStatus('⏸ Son kare — kapılar açık');
+    },_DA_OPEN_DUR);
+  }
+}
+
+function showFarlarAnim(){
+  clearTimeout(_daHideTimer);clearInterval(_timerInterval);
+  document.getElementById('timer').textContent='';
+  _setAnimImg('farlar');
+  setStatus('💡 Farlar yanıyor…');
+  startTimer(_DA_FARLAR_DUR,'Farlar');
+  _daHideTimer=setTimeout(()=>{
+    clearInterval(_timerInterval);document.getElementById('timer').textContent='';
+    _restoreBase();
+  },_DA_FARLAR_DUR);
+}
+
+function startEngine(){
+  clearTimeout(_daHideTimer);clearInterval(_timerInterval);
+  document.getElementById('timer').textContent='';
+  _carBaseState='engine';
+  _setAnimImg('engine');
+  setStatus('🔵 Motor çalışıyor — döngü');
+}
+
+function stopEngine(){
+  clearTimeout(_daHideTimer);clearInterval(_timerInterval);
+  document.getElementById('timer').textContent='';
+  _carBaseState='idle';
+  _setAnimImg(null);
+  setStatus('⏹ Motor durduruldu');
+}
+
+function showWindowAnim(type){
+  clearTimeout(_daHideTimer);clearInterval(_timerInterval);
+  document.getElementById('timer').textContent='';
+  if(type==='open'){
+    _setAnimImg('winOpen');
+    setStatus('🪟 Cam açılıyor…');
+    // loop=1 → son karede doğal durur, timer yok
+  }else{
+    _setAnimImg('winClose');
+    setStatus('🔲 Cam kapanıyor…');
+    startTimer(_WIN_CLOSE_DUR,'Kapanma');
+    _daHideTimer=setTimeout(()=>{
+      clearInterval(_timerInterval);document.getElementById('timer').textContent='';
+      _restoreBase();
+    },_WIN_CLOSE_DUR);
+  }
+}
+
+function resetAll(){
+  clearTimeout(_daHideTimer);clearInterval(_timerInterval);
+  document.getElementById('timer').textContent='';
+  _carBaseState='idle';
+  _setAnimImg(null);
+  setStatus('↩ Orijinal resim');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+aiohttp>=3.9
+protobuf>=4.25
+cryptography>=42
+fastapi>=0.111
+uvicorn[standard]>=0.29
+pywebpush>=2.0

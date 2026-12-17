@@ -1,0 +1,18 @@
+services:
+  mercedes:
+    build: .
+    container_name: mercedes
+    ports:
+      - "${DASHBOARD_PORT:-8000}:8000"
+    volumes:
+      - ./tokens:/app/tokens
+      - ./mbclient/static:/app/mbclient/static
+    environment:
+      - DASH_USER=${DASH_USER:-admin}
+      - DASH_PASS_HASH=${DASH_PASS_HASH}
+      - HA_URL=${HA_URL}
+      - HA_VIN=${HA_VIN}
+      - HA_PREFIX=${HA_PREFIX}
+      - HA_TOKEN=${HA_TOKEN}
+      - VAPID_CONTACT=${VAPID_CONTACT:-mailto:admin@example.com}
+    restart: unless-stopped

@@ -1,0 +1,18 @@
+{
+  "name": "Mercedes Dashboard",
+  "short_name": "Araba",
+  "description": "W214 E-Serisi araç kontrol paneli",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0d0f1a",
+  "background_color": "#0d0f1a",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
